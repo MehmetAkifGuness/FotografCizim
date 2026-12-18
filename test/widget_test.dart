@@ -1,30 +1,346 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:fotograf_cizim/app.dart';
+import 'package:fotograf_cizim/features/photo_acquisition/data/photo_acquisition_service.dart';
+import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fotograf_cizim/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  late Directory fixtures;
+  late File portrait;
+  late File landscape;
+  late File corrupt;
+  late File large;
+  final camera = find.text('Fotoğraf Çek');
+  final gallery = find.text('Galeriden Seç');
+  final preview = find.byType(RawImage);
+  final empty = find.text('Henüz fotoğraf seçilmedi');
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  setUpAll(() async {
+    fixtures = await Directory.systemTemp.createTemp('photo_acquisition_test_');
+    portrait = await _createPhoto(fixtures, 'portrait', 30, 60);
+    landscape = await _createPhoto(fixtures, 'landscape', 60, 30);
+    large = await _createPhoto(fixtures, 'large', 3200, 1800);
+    corrupt = await File(
+      '${fixtures.path}/corrupt.png',
+    ).writeAsBytes([1, 2, 3, 4]);
   });
+
+  tearDownAll(() async => fixtures.delete(recursive: true));
+
+  testWidgets('shows both photo sources on a small screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 480);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(PhotoDrawingApp(photoService: FakePhotoService()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fotoğraf Çizim'), findsOneWidget);
+    expect(camera.hitTestable(), findsOneWidget);
+    expect(gallery.hitTestable(), findsOneWidget);
+    expect(empty, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the camera photo without cropping', (tester) async {
+    final service = FakePhotoService()..camera = () async => portrait;
+    await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+    await tester.pumpAndSettle();
+
+    await _waitFor(
+      tester,
+      () => tester.tap(camera),
+      () => preview.evaluate().isNotEmpty,
+    );
+
+    final image = tester.widget<RawImage>(preview);
+    expect(service.cameraCalls, 1);
+    expect(image.fit, BoxFit.contain);
+    expect(image.image!.height, greaterThan(image.image!.width));
+  });
+
+  testWidgets('shows a single landscape photo from the gallery', (
+    tester,
+  ) async {
+    final service = FakePhotoService()..gallery = () async => landscape;
+    await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+    await tester.pumpAndSettle();
+
+    await _waitFor(
+      tester,
+      () => tester.tap(gallery),
+      () => preview.evaluate().isNotEmpty,
+    );
+
+    final image = tester.widget<RawImage>(preview).image!;
+    expect(service.galleryCalls, 1);
+    expect(image.width, greaterThan(image.height));
+    expect(empty, findsNothing);
+  });
+
+  testWidgets('treats a cancelled pick as a neutral result', (tester) async {
+    await tester.pumpWidget(PhotoDrawingApp(photoService: FakePhotoService()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+
+    final feedback = tester.widget<Text>(
+      find.text('Fotoğraf seçimi iptal edildi.'),
+    );
+    expect(
+      feedback.style?.color,
+      isNot(Theme.of(tester.element(empty)).colorScheme.error),
+    );
+    expect(empty, findsOneWidget);
+  });
+
+  testWidgets('keeps the previous photo after cancellation or a bad file', (
+    tester,
+  ) async {
+    final service = FakePhotoService()..gallery = () async => portrait;
+    await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+    await tester.pumpAndSettle();
+    await _waitFor(
+      tester,
+      () => tester.tap(gallery),
+      () => preview.evaluate().isNotEmpty,
+    );
+    final previous = tester.widget<RawImage>(preview).image;
+
+    service.camera = () async => null;
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RawImage>(preview).image, same(previous));
+
+    service.gallery = () async => corrupt;
+    final error = find.text(
+      'Fotoğraf açılamadı. Desteklenen başka bir görsel seçin.',
+    );
+    await _waitFor(
+      tester,
+      () => tester.tap(gallery),
+      () => error.evaluate().isNotEmpty,
+    );
+    expect(tester.widget<RawImage>(preview).image, same(previous));
+  });
+
+  for (final (failure, message) in [
+    (
+      PhotoAcquisitionFailure.accessDenied,
+      'Fotoğrafa veya kameraya erişim izni verilmedi.',
+    ),
+    (
+      PhotoAcquisitionFailure.cameraUnavailable,
+      'Bu cihazda kullanılabilir bir kamera uygulaması bulunamadı.',
+    ),
+    (
+      StateError('platform failed'),
+      'Fotoğraf alınamadı. Lütfen tekrar deneyin.',
+    ),
+  ]) {
+    testWidgets(
+      'shows a recoverable error for ${failure.runtimeType}: $message',
+      (tester) async {
+        final service = FakePhotoService()..camera = () async => throw failure;
+        await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(camera);
+        await tester.pumpAndSettle();
+
+        expect(find.text(message), findsOneWidget);
+        expect(
+          tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+          isNotNull,
+        );
+      },
+    );
+  }
+
+  testWidgets('replaces the preview and removes it without deleting the file', (
+    tester,
+  ) async {
+    final service = FakePhotoService();
+    service.camera = () async => portrait;
+    service.gallery = () async => landscape;
+    await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+    await tester.pumpAndSettle();
+    await _waitFor(
+      tester,
+      () => tester.tap(camera),
+      () => preview.evaluate().isNotEmpty,
+    );
+
+    expect(find.text('Fotoğrafı değiştir'), findsOneWidget);
+    await _waitFor(tester, () => tester.tap(gallery), () {
+      final image = tester.widget<RawImage>(preview).image!;
+      return image.width > image.height;
+    });
+    await tester.tap(find.text('Fotoğrafı kaldır'));
+    await tester.pumpAndSettle();
+
+    expect(empty, findsOneWidget);
+    expect(landscape.existsSync(), isTrue);
+  });
+
+  testWidgets(
+    'blocks simultaneous requests and ignores completion after disposal',
+    (tester) async {
+      final pending = Completer<File?>();
+      final service = FakePhotoService()..camera = () => pending.future;
+      await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+      await tester.pumpAndSettle();
+
+      final startCamera = tester
+          .widget<FilledButton>(find.byType(FilledButton))
+          .onPressed!;
+      final startGallery = tester
+          .widget<OutlinedButton>(find.byType(OutlinedButton))
+          .onPressed!;
+      startCamera();
+      startCamera();
+      startGallery();
+      await tester.pump();
+
+      expect(service.cameraCalls, 1);
+      expect(service.galleryCalls, 0);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
+        isNull,
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      pending.complete(portrait);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('recovers a lost photo on startup', (tester) async {
+    final service = FakePhotoService()..recover = () async => portrait;
+    await _waitFor(
+      tester,
+      () => tester.pumpWidget(PhotoDrawingApp(photoService: service)),
+      () => preview.evaluate().isNotEmpty,
+    );
+
+    expect(service.recoveryCalls, 1);
+    expect(service.cameraCalls, 0);
+    expect(service.galleryCalls, 0);
+  });
+
+  testWidgets(
+    'reports a failed recovery while leaving photo sources available',
+    (tester) async {
+      final service = FakePhotoService()
+        ..recover = () async => throw StateError('recovery failed');
+      await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Önceki fotoğraf kurtarılamadı. Yeniden seçebilirsiniz.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+    },
+  );
+
+  test('bounds the preview without changing the source file', () async {
+    final before = await large.readAsBytes();
+    final result = await PhotoPreview.load(large);
+    addTearDown(result.dispose);
+
+    expect(result.image.width, 1600);
+    expect(result.image.height, 900);
+    expect(await result.source.readAsBytes(), before);
+  });
+
+  test('maps a missing file to an unreadable photo', () async {
+    await expectLater(
+      PhotoPreview.load(File('${fixtures.path}/missing.jpg')),
+      throwsA(PhotoAcquisitionFailure.unreadablePhoto),
+    );
+  });
+}
+
+Future<void> _waitFor(
+  WidgetTester tester,
+  Future<void> Function() action,
+  bool Function() ready,
+) async {
+  await tester.runAsync(() async {
+    await action();
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    do {
+      await tester.pump();
+      if (ready()) return;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    } while (DateTime.now().isBefore(deadline));
+    fail('The photo operation did not reach the expected state.');
+  });
+  await tester.pumpAndSettle();
+}
+
+Future<File> _createPhoto(
+  Directory directory,
+  String name,
+  int width,
+  int height,
+) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  canvas.drawColor(const Color(0xFF226455), BlendMode.src);
+  final picture = recorder.endRecording();
+  try {
+    final image = await picture.toImage(width, height);
+    try {
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      return File('${directory.path}/$name.png').writeAsBytes(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    picture.dispose();
+  }
+}
+
+class FakePhotoService implements PhotoAcquisitionService {
+  Future<File?> Function()? camera;
+  Future<File?> Function()? gallery;
+  Future<File?> Function()? recover;
+  int cameraCalls = 0;
+  int galleryCalls = 0;
+  int recoveryCalls = 0;
+
+  @override
+  Future<File?> takePhoto() async {
+    cameraCalls++;
+    return camera?.call();
+  }
+
+  @override
+  Future<File?> pickPhoto() async {
+    galleryCalls++;
+    return gallery?.call();
+  }
+
+  @override
+  Future<File?> recoverLostPhoto() async {
+    recoveryCalls++;
+    return recover?.call();
+  }
 }

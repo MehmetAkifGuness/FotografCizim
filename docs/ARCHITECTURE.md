@@ -1,6 +1,14 @@
 # Mimari
 
-Bu belge planlanan yapıyı tarif eder. Uygulama henüz standart Flutter başlangıç ekranını içerir. Dizinler ve arayüzler, ilgili özellik geliştirildiğinde ihtiyaç kadar eklenir.
+Fotoğraf alma ve önizleme, `lib/features/photo_acquisition/` altında uygulanır. Diğer sorumluluklar plan aşamasındadır. Dizinler ve arayüzler, ilgili özellik geliştirildiğinde ihtiyaç kadar eklenir.
+
+## Fotoğraf alma ve önizleme
+
+`PhotoAcquisitionService`, üç işlemi arayüzden ayırır: kamera, galeriden tekli seçim ve Android'de kayıp sonuç kurtarma. `ImagePickerPhotoService` gerçek platform işlemlerini yürütür. Ekran açılırken kurtarma denenir ve kurtarılan dosya normal seçimle aynı önizleme doğrulamasından geçer.
+
+Önizleme, kaynak dosyadan Flutter kod çözücüsüyle üretilir. Uzun kenar en fazla 1600 piksele indirilir, kaynak dosya değiştirilmez ve en-boy oranı korunur. Geçersiz dosya veya iptal mevcut önizlemeyi kaldırmaz. Ekranda tutulan önizleme değiştirilirken serbest bırakılır. Kamera dosyası geçici önbellekte kalabilir. Kaldırma işlemi yalnızca ekran seçimini temizler.
+
+Önizleme, kod çözücünün EXIF yön davranışını kullanır. Yön ve aynalama için sentetik testler Flutter test motorunu kapsar. Kaynak piksel koordinatlarıyla eşleme ve EXIF normalizasyonu ayrı bir V0.1 görevidir.
 
 ## Sorumluluklar ve veri akışı
 
@@ -18,7 +26,7 @@ Fotoğraf seçimi → yönü düzeltilmiş kaynak görüntü → kaynak piksel k
 
 ## Koordinatlar ve maske
 
-- EXIF yönü, aynalama dahil, görüntü yüklenirken bir kez uygulanır. Ekrandaki fotoğraf, seçim ve tam çözünürlüklü maske aynı yönü düzeltilmiş piksel uzayına dayanır. En ve boy, düzeltme sonrasındaki boyutlardır.
+- Bölge seçimi geliştirildiğinde EXIF yönünün, aynalama dahil, kaynak piksel uzayı kurulurken bir kez uygulanması planlanıyor. Ekrandaki fotoğraf, seçim ve tam çözünürlüklü maske aynı yönü düzeltilmiş piksel uzayına dayanır. En ve boy, düzeltme sonrasındaki boyutlardır.
 - Dokunma noktaları widget'ın yerel mantıksal koordinatlarındadır. Gerçekte çizilen görüntü dikdörtgeni, en-boy oranı ve kenar boşlukları hesaba katılarak ters dönüşüm uygulanır. Sonradan yakınlaştırma veya kaydırma eklenirse bu dönüşüm de terslenir. Görüntünün dışındaki noktalar kaynak piksel olarak yorumlanmaz.
 - Seçim kapalı bir çokgen olarak değerlendirilir. Yetersiz nokta veya sıfır alan gibi geçersiz seçimler algoritma çalıştırılmadan kullanıcıya bildirilir.
 - Nihai maske, yönü düzeltilmiş kaynakla aynı en ve boydadır. Önizleme daha küçük çizilebilir. İşlem çözünürlüğü düşürülürse seçim aynı ölçekle dönüştürülür. Nihai etiket maskesi kaynak boyutuna en yakın komşu örneklemeyle taşınır ve kaynak piksellerle hizalanır.

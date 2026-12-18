@@ -4,9 +4,9 @@ Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride ç
 
 ## Geliştirme durumu
 
-Android proje iskeleti hazırdır. Standart Flutter sayaç ekranı Android 13 cihazda doğrulandı. Fotoğraf alma, nesne ayrıştırma, çizim araçları ve puanlama plan aşamasındadır.
+Android'de kamera ve galeriden tek fotoğraf alma, kırpmadan önizleme, değiştirme ve kaldırma akışları eklendi. Fotoğraflar cihazda kalır. Nesne ayrıştırma, çizim araçları ve puanlama plan aşamasındadır.
 
-- Flutter 3.41.3 ve Dart 3.11.1
+- Flutter 3.41.3, Dart 3.11.1 ve `image_picker` 1.2.4 (Android API 24+)
 - İlk hedef Android, iOS desteği ilerisi için değerlendirilecek
 - Android araç zinciri için Android SDK ve JDK, proje yönetimi için Git
 - Geçici Android uygulama kimliği `com.example.fotograf_cizim`. Yayın öncesinde kalıcı kimlik seçilecek.
@@ -30,5 +30,12 @@ Cihaz kimliğini `flutter devices` çıktısından alın. Debug APK için `flutt
 flutter analyze
 flutter test
 ```
+
+## Android cihaz kabul kontrolü
+
+- Kamerayla kişisel bilgi içermeyen bir nesneyi çekip önizlemenin açıldığını doğrulayın.
+- Galeriden güvenli bir dikey, yatay ve büyük (örneğin 12 MP) test görseli seçin. Kenarların kırpılmadığını, yönün doğru göründüğünü ve uygulamanın yanıt verdiğini kontrol edin. Varsa aynalı EXIF örneğini de deneyin.
+- Önizleme açıkken kamera ve galeriyi ayrı ayrı iptal edin. Önceki fotoğrafın yerinde kaldığını doğrulayın. Yeni fotoğrafla değiştirin ve **Fotoğrafı kaldır** ile temizleyin. Kaynak dosyanın galeride kaldığını kontrol edin.
+- Fotoğraf alma düğmelerine art arda dokunun. Tek bir kamera veya seçici açılmalı.
 
 [Proje bağlamı](docs/PROJECT_CONTEXT.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md) · [Kararlar](docs/DECISIONS.md) · [İlerleme](docs/PROGRESS.md) · [Geliştirme kuralları](AGENTS.md)
