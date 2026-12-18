@@ -1,17 +1,34 @@
-# fotograf_cizim
+# Fotoğraf Çizim
 
-A new Flutter project.
+Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride çizimlerini karşılaştırarak yarışabileceği bir mobil oyun projesidir. İlk sürüm, kameradan veya galeriden alınan fotoğrafta bir bölge seçip ayrıştırmaya odaklanır.
 
-## Getting Started
+## Geliştirme durumu
 
-This project is a starting point for a Flutter application.
+Android proje iskeleti hazırdır. Standart Flutter sayaç ekranı Android 13 cihazda doğrulandı. Fotoğraf alma, nesne ayrıştırma, çizim araçları ve puanlama plan aşamasındadır.
 
-A few resources to get you started if this is your first Flutter project:
+- Flutter 3.41.3 ve Dart 3.11.1
+- İlk hedef Android, iOS desteği ilerisi için değerlendirilecek
+- Android araç zinciri için Android SDK ve JDK, proje yönetimi için Git
+- Geçici Android uygulama kimliği `com.example.fotograf_cizim`. Yayın öncesinde kalıcı kimlik seçilecek.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Kurulum ve çalıştırma
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Flutter SDK ve Android araç zincirini hazırlayın. Android telefonu USB hata ayıklamasıyla bağlayın veya Android emülatörünü başlatın. Proje kökünde çalıştırın:
+
+```sh
+flutter doctor -v
+flutter pub get
+flutter devices
+flutter run -d <cihaz-kimliği>
+```
+
+Cihaz kimliğini `flutter devices` çıktısından alın. Debug APK için `flutter build apk --debug` çalıştırın.
+
+## Kontroller
+
+```sh
+flutter analyze
+flutter test
+```
+
+[Proje bağlamı](docs/PROJECT_CONTEXT.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md) · [Kararlar](docs/DECISIONS.md) · [İlerleme](docs/PROGRESS.md) · [Geliştirme kuralları](AGENTS.md)
