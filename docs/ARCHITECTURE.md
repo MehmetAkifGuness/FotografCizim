@@ -1,6 +1,6 @@
 # Mimari
 
-Fotoğraf alma ve önizleme `lib/features/photo_acquisition/`, görüntü geometrisi `lib/features/image_geometry/` altında uygulanır. Alan seçimi ve ayrıştırma plan aşamasındadır. Dizinler ve arayüzler, ilgili özellik geliştirildiğinde ihtiyaç kadar eklenir.
+Fotoğraf alma ve önizleme `lib/features/photo_acquisition/`, görüntü geometrisi `lib/features/image_geometry/` ve serbest alan seçimi `lib/features/area_selection/` altında uygulanır. Ayrıştırma plan aşamasındadır. Dizinler ve arayüzler, ilgili özellik geliştirildiğinde ihtiyaç kadar eklenir.
 
 ## Fotoğraf alma ve önizleme
 
@@ -15,7 +15,7 @@ Fotoğraf alma ve önizleme `lib/features/photo_acquisition/`, görüntü geomet
 | Sorumluluk | Planlanan sınır |
 | --- | --- |
 | Fotoğraf alma | Kamera ve galeri erişimini platforma uyarlayan katman. İptal, izin reddi ve okunamayan dosya ayrıştırılır. |
-| Bölge seçme ve önizleme | Flutter ekranı fotoğrafı, serbest çizilen seçimi, işleme durumunu ve sonucu gösterir. Durum yönetimi seçilen yöntemi ve gerçek sonucu takip eder. |
+| Bölge seçme ve önizleme | Düzenleyici fotoğraf üzerinde serbest çizgiyi ve onaylanabilir alanı gösterir. Sonuç ayrıştırma önizlemesi sonraki aşamada eklenecek. |
 | Koordinat dönüşümü ve maske | Görüntü işleme mantığı ekran dönüşümünden kaynak koordinatlarını hesaplar, seçimi doğrular ve maskeyi oluşturur. |
 | Nesne ayrıştırma | Polygon Mask ve GrabCut aynı giriş ve sonuç sözleşmesine uyan iki ayrı yöntemdir. Kaynak fotoğraf ve seçim ortak girdilerdir. Sonuç maskeyi ve kullanılan yöntemi belirtir. |
 | Çizim | V0.2'de çizgi verisini ve renkli veya siyah-beyaz modu yöneten ayrı bir özellik. Ayrıştırma sonucunu referans olarak kullanır. |
@@ -36,10 +36,21 @@ Planlanan akış fotoğraf seçimiyle başlar. Seçim, yönü düzeltilmiş kayn
 
 Geometrik dönüşümler kapalı `[0, W] × [0, H]` aralığını kullanır. Sağ ve alt kenar sırasıyla `W` ve `H` değerlerine eşlenir. Bunlar piksel indeksi değildir. Piksel erişiminden önce `0 ≤ sx < W` ve `0 ≤ sy < H` doğrulanmalı, ardından `floor` uygulanmalıdır. Koordinatlar `double` olarak korunur. Fotoğraf dışı veya sonlu olmayan noktalar `null` döndürür. Sıfır, negatif veya sonlu olmayan boyutlar veya çöken bir çizim dikdörtgeni `ArgumentError` üretir. İleri ve geri dönüşüm testlerinde mutlak tolerans `1e-9` birimdir.
 
+## Serbest alan seçimi
+
+`PolygonSelection` yönü düzeltilmiş kaynak boyutunu ve değiştirilemez bir `List<Offset>` tutar. Noktalar `double` olarak kalır. Kapanış, son köşeyi ilk köşeye bağlayan örtük bir kenardır. Ardışık eş örnekler ve kapanışta tekrarlanan ilk nokta saklanmaz.
+
+Düzenleyicide `Listener`, `RawImage` ve `CustomPainter` aynı yerel kutuyu kullanır. `ImageViewportTransform` dokunuşları kaynak noktalarına dönüştürür. Çizgi ve yarı saydam dolgu bu noktaların ekrana geri yansıtılmasıyla oluşturulur. Kenar boşluğunda başlayan hareket yok sayılır. Dışarı çıkış, ikinci parmak, pointer iptali veya yerleşim değişikliği aktif denemeyi iptal eder. Önceki geçerli çokgen korunur ve yeni görüntü alanına yeniden yansıtılır.
+
+`SelectionStroke` ilk noktayı ve geçerli bitişi korur. Hareket örnekleri son kaydedilen noktadan en az 2 mantıksal piksel uzaktaysa eklenir. En çok 1024 nokta saklanır. Yeni bir nokta sınırı aşarsa deneme iptal edilir ve kullanıcıya mesaj gösterilir. Çizim sırasında yalnızca kaplama yeniden boyanır. Bu örnekleme ve nokta sınırı başlangıç değerleridir.
+
+Parmak kalktığında kaynak sınırları, üç farklı köşe, en az 1 kaynak piksel karesi alan, kesişmeler ve kenar örtüşmeleri denetlenir. Shoelace hesabında sarım yönünden bağımsız mutlak alan kullanılır. Geometrik hesaplar uzun kaynak kenarına göre ölçeklenir. Kesişimde `1e-10` bağıl tolerans, kayan nokta farklarının yapay boşluklar oluşturmasını önler. Komşu kenarların yalnızca ortak uçta birleşmesi, doğrusal kenarların ise birbirinin üzerine dönmeden devam etmesi geçerlidir. Kenar çiftleri en kötü durumda O(n²) zamanda denetlenir. Bu işlem her harekette çalışmaz.
+
+Onay, seçimi fotoğraf ekranına döndürür. Onay vermeden dönülürse önceki seçim korunur. Yeni fotoğraf başarılı biçimde yüklenince veya mevcut fotoğraf kaldırılınca ilişkili seçim temizlenir. Fotoğraf edinme iptali ve hatası mevcut seçimi etkilemez. Düzenleyici, geçiş animasyonu bitene kadar ayrı bir `ui.Image` tanıtıcısı kullanır. Seçim bellekte kalır.
+
 ### Sonraki aşamada maske
 
 - OpenCV'ye aktarılacak piksel matrisi ve maske, burada kullanılan yönü düzeltilmiş kaynak uzayına hizalanmalı. Native kod çözücü EXIF'i uygulamıyorsa yön ve aynalama bir kez uygulanmalı. Uyguluyorsa aynı dönüşüm tekrarlanmamalı.
-- Seçim kapalı bir çokgen olarak değerlendirilir. Yetersiz nokta veya sıfır alan gibi geçersiz seçimler algoritma çalıştırılmadan kullanıcıya bildirilir.
 - Nihai maske, yönü düzeltilmiş kaynakla aynı en ve boydadır. Önizleme daha küçük çizilebilir. İşlem çözünürlüğü düşürülürse seçim aynı ölçekle dönüştürülür. Nihai etiket maskesi kaynak boyutuna en yakın komşu örneklemeyle taşınır ve kaynak piksellerle hizalanır.
 
 ## Yöntemler ve doğrulama

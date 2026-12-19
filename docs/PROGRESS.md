@@ -9,15 +9,16 @@
 - Debug APK Android 13 telefona kuruldu. Başlangıç ekranı, kamera ve sistem fotoğraf seçicisinin açılması ile her ikisinin iptalinden sonra ekrana dönüş doğrulandı. Kullanıcı bu denemeler dışında ek fiziksel cihaz doğrulaması bildirmedi.
 - Kabul kontrolünde mevcut 16 test korundu. Eklenen sentetik JPEG testi, 3200 × 1800 piksel kaynak ve EXIF yönü 6 ile 900 × 1600 piksel önizlemeyi ve kaynak dosyanın değişmediğini doğruladı. Toplam 17 otomatik test geçti.
 - Yönü düzeltilmiş kaynak boyutu, önizleme boyutu ve yerel çizim dikdörtgeni ayrıldı. Çift yönlü görüntü geometrisi, sekiz EXIF yönü, etiketsiz JPEG ve piksel karşılaştırmalı `RawImage` testi eklendi. Toplam 34 otomatik test geçti.
+- Serbest alan seçimi, çokgen doğrulaması ve fotoğraf başına seçim durumu eklendi. 34 mevcut test korundu ve 21 yeni testle toplam 55 otomatik test geçti.
 
 ## Mevcut görev
 
-Görüntü geometrisi altyapısı tamamlandı. Fotoğraf alma modülünün fiziksel cihaz kabulü, yalnızca açılış ve iptal denemeleriyle sınırlı.
+Serbest alan seçimi ve kaynak koordinatlarında kapalı çokgen onayı tamamlandı. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
-- V0.1 için serbest seçim, Polygon Mask, GrabCut ve ayrıştırma sonucu önizleme.
+- V0.1 için Polygon Mask, GrabCut ve ayrıştırma sonucu önizleme. Örnekleme ve nokta sınırının farklı cihazlarda gerçek çizgilerle değerlendirilmesi.
 - OpenCV entegrasyon adayını cihazda doğrulamak, kalıcı uygulama kimliğini yayın öncesi seçmek.
 
 ## Tespit edilen sorunlar
@@ -26,6 +27,8 @@ OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi
 
 İzole Pixel 6 emülatöründe (API 37) sentetik JPEG, sistem seçicisinde açıldı. Uygulama süreci seçici açıkken sonlandırıldı. Android, kaydedilmiş etkinlik durumu bulunmadığı için uygulamanın etkinliğini kaldırdı ve JPEG seçimi sonrasında uygulamayı yeniden başlatmadı. Tekrar denemesinde de düşük bellek nedeniyle süreç kaybedildi. Bu deneme gerçek seçim kurtarmasını doğrulamadı.
 
+Android 13 telefon ADB üzerinden görüldü. Ayrı test APK'sının kurulumu `INSTALL_FAILED_USER_RESTRICTED` ile reddedildi. Bu nedenle serbest seçim ekranının açılışı ve çizim akışı fiziksel cihazda bekliyor.
+
 ## Sonraki adım
 
-Fiziksel Android kabul kontrollerini tamamlamak. Sonraki görevde serbest alan seçimini doğrulanmış görüntü geometrisiyle kaynak uzayına bağlamak. Polygon Mask veya GrabCut geliştirilirken kaynak ve maske yönünü aynı piksel uzayında doğrulamak.
+Fiziksel Android fotoğraf kabul kontrollerini tamamlamak. Sonraki görevde onaylanan çokgeni, aynı yönü düzeltilmiş kaynak piksel uzayında Polygon Mask'e girdi olarak kullanmak.

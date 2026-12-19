@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../area_selection/models/polygon_selection.dart';
+import '../../area_selection/presentation/area_selection_screen.dart';
 import '../data/photo_acquisition_service.dart';
 import 'photo_preview.dart';
 
@@ -17,10 +19,12 @@ class PhotoAcquisitionScreen extends StatefulWidget {
 
 class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
   PhotoPreview? _preview;
+  PolygonSelection? _selection;
+  bool _isEditingArea = false;
   String? _pendingMessage;
   ({String text, bool isError})? _feedback;
 
-  bool get _isBusy => _pendingMessage != null;
+  bool get _isBusy => _pendingMessage != null || _isEditingArea;
 
   @override
   void initState() {
@@ -61,7 +65,10 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
       }
 
       final previous = _preview;
-      setState(() => _preview = preview);
+      setState(() {
+        _preview = preview;
+        _selection = null;
+      });
       previous?.dispose();
     } on PhotoAcquisitionFailure catch (failure) {
       _showFailure(failure, recovering: recovering);
@@ -93,10 +100,42 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
     setState(() => _feedback = (text: message, isError: true));
   }
 
+  Future<void> _openAreaSelection() async {
+    final preview = _preview;
+    if (preview == null || _isBusy) return;
+
+    final navigator = Navigator.of(context);
+    final editorPreview = preview.clone();
+    final initialSelection = _selection;
+    final route = MaterialPageRoute<PolygonSelection>(
+      builder: (_) => AreaSelectionScreen(
+        preview: editorPreview,
+        initialSelection: initialSelection,
+      ),
+    );
+    setState(() => _isEditingArea = true);
+    PolygonSelection? result;
+    try {
+      result = await navigator.push(route);
+      await route.completed;
+    } finally {
+      editorPreview.dispose();
+      if (mounted) {
+        setState(() {
+          _isEditingArea = false;
+          if (result != null && identical(_preview, preview)) {
+            _selection = result;
+          }
+        });
+      }
+    }
+  }
+
   void _removePhoto() {
     final previous = _preview;
     setState(() {
       _preview = null;
+      _selection = null;
       _feedback = null;
     });
     previous?.dispose();
@@ -154,6 +193,14 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
                     ],
                     const SizedBox(height: 20),
                     if (preview != null) ...[
+                      FilledButton.tonalIcon(
+                        onPressed: _isBusy ? null : _openAreaSelection,
+                        icon: const Icon(Icons.gesture),
+                        label: const Text('Alan Seç'),
+                      ),
+                      if (_selection != null)
+                        const Text('Alan seçildi', textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
                       Text(
                         'Fotoğrafı değiştir',
                         style: theme.textTheme.titleMedium,

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fotograf_cizim/app.dart';
+import 'package:fotograf_cizim/features/area_selection/presentation/area_selection_screen.dart';
+import 'package:fotograf_cizim/features/area_selection/presentation/selection_painter.dart';
 import 'package:fotograf_cizim/features/image_geometry/image_viewport_transform.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/data/photo_acquisition_service.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
@@ -332,6 +334,97 @@ void main() {
     },
   );
 
+  testWidgets(
+    'requires a photo and retains the confirmed area when editing is cancelled',
+    (tester) async {
+      final service = FakePhotoService()..gallery = () async => portrait;
+      await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+      await tester.pumpAndSettle();
+      expect(find.text('Alan Seç'), findsNothing);
+
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => preview.evaluate().isNotEmpty,
+      );
+      await _enterAreaEditor(tester);
+      final points = await _drawArea(tester);
+      await tester.tap(find.text('Seçimi Onayla'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alan seçildi'), findsOneWidget);
+
+      await _enterAreaEditor(tester);
+      expect(_areaPainter(tester).selection?.points, points);
+      await tester.tap(find.text('Temizle'));
+      await tester.pump();
+      expect(_areaPainter(tester).selection, isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Alan seçildi'), findsOneWidget);
+      await _enterAreaEditor(tester);
+      expect(_areaPainter(tester).selection?.points, points);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'preserves the area on cancelled or failed picks and clears it for a new photo',
+    (tester) async {
+      final service = FakePhotoService()..gallery = () async => portrait;
+      await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+      await tester.pumpAndSettle();
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => preview.evaluate().isNotEmpty,
+      );
+      await _enterAreaEditor(tester);
+      final points = await _drawArea(tester);
+      await tester.tap(find.text('Seçimi Onayla'));
+      await tester.pumpAndSettle();
+
+      service.gallery = () async => null;
+      await tester.ensureVisible(gallery);
+      await tester.tap(gallery);
+      await tester.pumpAndSettle();
+      expect(find.text('Alan seçildi'), findsOneWidget);
+
+      service.gallery = () async => corrupt;
+      await tester.ensureVisible(gallery);
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => find.textContaining('Fotoğraf açılamadı').evaluate().isNotEmpty,
+      );
+      await _enterAreaEditor(tester);
+      expect(_areaPainter(tester).selection?.points, points);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      service.gallery = () async => landscape;
+      await tester.ensureVisible(gallery);
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => tester.widget<RawImage>(preview).image!.width == 60,
+      );
+      expect(find.text('Alan seçildi'), findsNothing);
+      await _enterAreaEditor(tester);
+      expect(_areaPainter(tester).selection, isNull);
+      await _drawArea(tester);
+      await tester.tap(find.text('Seçimi Onayla'));
+      await tester.pumpAndSettle();
+
+      final remove = find.text('Fotoğrafı kaldır');
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(find.text('Alan seçildi'), findsNothing);
+      expect(find.text('Alan Seç'), findsNothing);
+    },
+  );
+
   test('bounds the preview without changing the source file', () async {
     final before = await large.readAsBytes();
     final result = await PhotoPreview.load(large);
@@ -348,6 +441,39 @@ void main() {
       throwsA(PhotoAcquisitionFailure.unreadablePhoto),
     );
   });
+}
+
+Future<void> _enterAreaEditor(WidgetTester tester) async {
+  final open = find.text('Alan Seç');
+  await tester.ensureVisible(open);
+  await tester.tap(open);
+  await tester.pumpAndSettle();
+  expect(find.byType(AreaSelectionScreen), findsOneWidget);
+}
+
+SelectionPainter _areaPainter(WidgetTester tester) =>
+    tester
+            .widget<CustomPaint>(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint && widget.painter is SelectionPainter,
+              ),
+            )
+            .painter!
+        as SelectionPainter;
+
+Future<List<Offset>> _drawArea(WidgetTester tester) async {
+  final image = find.descendant(
+    of: find.byType(AreaSelectionScreen),
+    matching: find.byType(RawImage),
+  );
+  final center = tester.getCenter(image);
+  final touch = await tester.startGesture(center + const Offset(-20, -35));
+  await touch.moveTo(center + const Offset(20, -25));
+  await touch.moveTo(center + const Offset(0, 35));
+  await touch.up();
+  await tester.pump();
+  return _areaPainter(tester).selection!.points;
 }
 
 Future<void> _waitFor(

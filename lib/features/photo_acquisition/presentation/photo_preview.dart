@@ -59,5 +59,8 @@ class PhotoPreview {
     }
   }
 
+  /// Returns a separate handle to the same preview pixels.
+  PhotoPreview clone() => PhotoPreview._(source, sourceSize, image.clone());
+
   void dispose() => image.dispose();
 }
