@@ -14,3 +14,5 @@ Bu plan taslaktır. Kullanıcı geri bildirimi, teknik doğrulama ve cihaz perfo
 | V0.8 | Çok oyunculu yarışmalar |
 | V0.9 | Performans, güvenlik ve kapsamlı testler |
 | V1.0 | İlk kararlı sürüm |
+
+Sentetik V1 veri seti, V0.3 görüntü işleme deneyleri için bağımsız kaynak maskeleri ve V0.5 için çizim referansı adayları sağlar. Çizim galerisi ve uygulamaya eklenecek referansların seçimi V0.5 kapsamındadır. [Veri seti ve üretim](../datasets/synthetic_v1/README.md).

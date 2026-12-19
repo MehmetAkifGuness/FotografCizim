@@ -1,0 +1,201 @@
+# category | level | id | Turkish title
+animals|easy|cat|Uyuyan kedi
+animals|easy|whale|Balina
+animals|easy|penguin|Penguen
+animals|easy|robin|Kızılgerdan
+animals|easy|turtle|Kaplumbağa
+animals|easy|snail|Salyangoz
+animals|easy|butterfly|Kelebek
+animals|easy|octopus|Ahtapot
+animals|easy|hare|Tavşan
+animals|easy|fox|Tilki
+animals|medium|flamingo|Flamingo
+animals|medium|owl|Baykuş
+animals|medium|koi|Koi balığı
+animals|medium|chameleon|Bukalemun
+animals|medium|beaver|Kunduz
+animals|medium|jellyfish|Denizanası
+animals|medium|woodpecker|Ağaçkakan
+animals|medium|crab|Yengeç
+animals|medium|koala|Koala
+animals|medium|alpaca|Alpaka
+animals|hard|seahorse|Denizatı
+animals|hard|stag|Boynuzlu geyik
+animals|hard|swan|Kuğu
+animals|hard|heron|Balıkçıl
+animals|hard|tiger|Kaplan
+animals|hard|toucan|Tukan
+animals|hard|axolotl|Aksolotl
+animals|hard|armadillo|Armadillo
+animals|hard|ray|Vatoz
+animals|hard|peacock|Tavus kuşu
+animals|expert|dragonfly|Yusufçuk
+animals|expert|bison|Bizon
+animals|expert|lynx|Vaşak
+animals|expert|nautilus|Notilus
+animals|expert|sunfish|Ay balığı
+animals|expert|mantis|Peygamberdevesi
+animals|expert|hoopoe|İbibik
+animals|expert|lobster|Istakoz
+animals|expert|scorpion|Akrep
+animals|expert|red_panda|Kızıl panda
+botany|easy|palm|Palmiye
+botany|easy|cactus|Çöl kaktüsü
+botany|easy|daisy|Papatya
+botany|easy|tulip|Lale
+botany|easy|monstera|Devetabanı yaprağı
+botany|easy|acorn|Meşe palamudu
+botany|easy|fir|Köknar
+botany|easy|fern|Eğrelti filizi
+botany|easy|bamboo|Bambu
+botany|easy|clover|Yonca
+botany|medium|sunflower|Ayçiçeği
+botany|medium|water_lily|Nilüfer
+botany|medium|lavender|Lavanta
+botany|medium|aloe|Aloe vera
+botany|medium|olive|Zeytin dalı
+botany|medium|pitcher_plant|İbrik otu
+botany|medium|poppy|Gelincik
+botany|medium|hydrangea|Ortanca
+botany|medium|ginkgo|Mabet ağacı yaprağı
+botany|medium|iris|Süsen
+botany|hard|protea|Protea
+botany|hard|artichoke|Enginar tomurcuğu
+botany|hard|snapdragon|Aslanağzı
+botany|hard|rosemary|Biberiye
+botany|hard|hellebore|Karaca otu
+botany|hard|orchid|Orkide
+botany|hard|passionflower|Çarkıfelek çiçeği
+botany|hard|bonsai|Bonsai
+botany|hard|wisteria|Mor salkım
+botany|hard|cedar_cone|Sedir kozalağı
+botany|expert|fuchsia|Küpe çiçeği
+botany|expert|chrysanthemum|Kasımpatı
+botany|expert|agave|Agave çiçek sapı
+botany|expert|bird_of_paradise|Cennet kuşu çiçeği
+botany|expert|peony|Şakayık
+botany|expert|rose|Gül çalısı
+botany|expert|milkweed|İpek otu
+botany|expert|lupine|Acı bakla
+botany|expert|cattails|Sazlık
+botany|expert|anthurium|Antoryum
+food|easy|apple|Elma
+food|easy|banana|Muz
+food|easy|cherries|Kiraz
+food|easy|pear|Armut
+food|easy|bread|Ekmek somunu
+food|easy|egg|Sahanda yumurta
+food|easy|pop|Meyveli buz
+food|medium|pineapple|Ananas
+food|medium|strawberry|Çilek
+food|medium|croissant|Kruvasan
+food|medium|sushi|Suşi rulosu
+food|medium|pepper|Dolmalık biber
+food|medium|cupcake|Kremalı kek
+food|medium|kiwi|Kivi dilimi
+food|hard|ramen|Ramen kâsesi
+food|hard|pomegranate|Açılmış nar
+food|hard|pancakes|Pankek kulesi
+food|hard|taco|Tako
+food|hard|fish_sandwich|Balık sandviç
+food|hard|dragonfruit|Ejder meyvesi
+food|hard|waffle|Meyveli waffle
+food|expert|pizza|Fırın pizzası
+food|expert|bento|Bento kutusu
+food|expert|fondue|Fondü
+food|expert|profiteroles|Profiterol
+food|expert|mezze|Meze tabağı
+food|expert|berry_pie|Kafes hamurlu turta
+food|expert|oysters|İstiridye tabağı
+objects|easy|mug|Kupa
+objects|easy|key|Anahtar
+objects|easy|umbrella|Şemsiye
+objects|easy|lantern|Kamp feneri
+objects|easy|pencil|Kurşun kalem
+objects|easy|headphones|Kulaklık
+objects|easy|alarm|Çalar saat
+objects|easy|watering_can|Sulama kabı
+objects|medium|scissors|Makas
+objects|medium|spectacles|Gözlük
+objects|medium|backpack|Sırt çantası
+objects|medium|fan|Masa vantilatörü
+objects|medium|stamp|Damga
+objects|medium|sneaker|Spor ayakkabı
+objects|medium|desk_lamp|Masa lambası
+objects|medium|hourglass|Kum saati
+objects|hard|sewing_machine|Dikiş makinesi
+objects|hard|camera|Filmli fotoğraf makinesi
+objects|hard|typewriter|Daktilo
+objects|hard|grinder|Kahve öğütücü
+objects|hard|binoculars|Dürbün
+objects|hard|compass|Pusula
+objects|hard|accordion|Akordeon
+objects|hard|violin|Keman
+objects|expert|watch|Mekanik kol saati
+objects|expert|microscope|Mikroskop
+objects|expert|press|Baskı presi
+objects|expert|telescope|Teleskop
+objects|expert|inkstand|Mürekkep hokkası
+objects|expert|gramophone|Gramofon
+objects|expert|radio|Kısa dalga radyo
+objects|expert|drafting|Teknik çizim takımı
+vehicles|easy|sailboat|Yelkenli
+vehicles|easy|bus|Otobüs
+vehicles|easy|bicycle|Bisiklet
+vehicles|easy|balloon|Sıcak hava balonu
+vehicles|easy|scooter|Ayaklı scooter
+vehicles|medium|locomotive|Buharlı lokomotif
+vehicles|medium|tugboat|Römorkör
+vehicles|medium|helicopter|Helikopter
+vehicles|medium|camper|Karavan
+vehicles|medium|tractor|Traktör
+vehicles|hard|forklift|Forklift
+vehicles|hard|excavator|Ekskavatör
+vehicles|hard|monoplane|Tek kanatlı uçak
+vehicles|hard|icebreaker|Buzkıran
+vehicles|hard|gondola|Teleferik kabini
+vehicles|expert|fire_engine|İtfaiye aracı
+vehicles|expert|seaplane|Deniz uçağı
+vehicles|expert|rover|Ay keşif aracı
+vehicles|expert|submersible|Kurtarma denizaltısı
+vehicles|expert|paddleboat|Çarklı vapur
+buildings|easy|lighthouse|Deniz feneri
+buildings|easy|chalet|Dağ evi
+buildings|easy|windmill|Yel değirmeni
+buildings|easy|stone_bridge|Taş köprü
+buildings|easy|yurt|Yurt çadırı
+buildings|medium|greenhouse|Sera
+buildings|medium|rail_station|Tren istasyonu
+buildings|medium|pagoda|Pagoda
+buildings|medium|watchtower|Yangın gözetleme kulesi
+buildings|medium|fountain|Çeşme
+buildings|hard|observatory|Gözlemevi
+buildings|hard|canal_house|Kanal evi
+buildings|hard|market|Kapalı pazar
+buildings|hard|library|Kütüphane cephesi
+buildings|hard|dam|Baraj
+buildings|expert|citadel|Tepe hisarı
+buildings|expert|skywalk|Asma yürüyüş yolu
+buildings|expert|opera|Opera pavyonu
+buildings|expert|aqueduct|Su kemeri
+buildings|expert|caravanserai|Kervansaray avlusu
+worlds|easy|moon|Hilal ve gece bulutu
+worlds|easy|volcano|Yanardağ
+worlds|easy|iceberg|Buzdağı
+worlds|easy|dunes|Çöl kumulları
+worlds|easy|cairn|Taş kulesi
+worlds|medium|waterfall|Şelale
+worlds|medium|crystals|Kristal kümesi
+worlds|medium|tidepool|Gelgit havuzu
+worlds|medium|floating_island|Uçan ada
+worlds|medium|ravine|Sonbahar vadisi
+worlds|hard|basalt_coast|Bazalt kıyısı
+worlds|hard|glacier_cave|Buzul mağarası
+worlds|hard|aurora|Kutup ışıkları sırtı
+worlds|hard|coral_arch|Mercan kemeri
+worlds|hard|giant_mushroom|Dev mantar korusu
+worlds|expert|lunar_garden|Ay bahçesi
+worlds|expert|ruined_portal|Yıkık geçit
+worlds|expert|sea_storm|Deniz fırtınası
+worlds|expert|wind_dragon|Rüzgâr ejderi
+worlds|expert|inverted_forest|Tersine orman

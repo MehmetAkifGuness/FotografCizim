@@ -26,6 +26,12 @@ V0.1 kabulünde ayrı debug uygulaması, izole `Pixel_6` üzerinde sentetik bir 
 
 Akış fotoğraf seçimiyle başlar. Seçim, yönü düzeltilmiş kaynak koordinatlarına taşınır. Polygon Mask kaynak boyutlu maskeyi ve ayrıştırılmış önizlemeyi üretir.
 
+## Sentetik görsel veri seti
+
+`tools/dataset_generator/` kataloğu ve yerelde işlenen vektör katmanları, çizim referansı için sade zeminli bir WebP ve segmentasyon testi için aynı hedefi içeren kayıpsız bir WebP üretir. Yüksek çözünürlüklü hedef katmanı kaynak tuvaline Lanczos ile yerleştirilir. Son alfa değeri 128 ve üzerindeyse maske pikseli 255, öbür durumlarda 0 olur. Arka plan ve zemine düşen gölge ayrı katmanlarda bileştirilir. Kaynak boyutlu maske bu bileştirmeden önce hesaplanır.
+
+Manifest çizim karmaşıklığı ile sahne kaynaklı segmentasyon zorluğunu ayrı saklar. Çizim seviyesi kontur ve parça yoğunluğunu, segmentasyon seviyesi arka plan rengi ve doku profilini gösterir. Her çizim seviyesindeki 10 ayrılmış tasarım, parametre ayarlaması dışındaki değerlendirmeler için işaretlenir. Referanslar, sahneler ve maskeler uygulamanın varlık listesine eklenmez. [Üretim, metadata ve maske sözleşmesi](../datasets/synthetic_v1/README.md).
+
 ## Koordinatlar ve maske
 
 `ImageViewportTransform`, widget durumuna ve dosya erişimine ihtiyaç duymadan önizlemenin çizildiği dikdörtgeni hesaplar. Yerel görüntü alanıyla önizlemenin gerçek boyutlarına `applyBoxFit(BoxFit.contain, …)` ve `Alignment.center` uygulanır. Kaynak oranı, önizlemenin piksel yuvarlaması nedeniyle bu dikdörtgeni hesaplamak için kullanılmaz. Alan, dış panelin kenar boşlukları dahil edilmeden `RawImage` kutusundan alınır. Ekran konumları yerel mantıksal pikseldir. Cihaz piksel oranı dönüşüme girmez.

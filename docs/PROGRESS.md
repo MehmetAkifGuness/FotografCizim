@@ -28,6 +28,10 @@
 
 V0.1 kabulünde fotoğraf alma, alan seçimi, Polygon Mask, GrabCut ve manuel düzeltme mevcut davranışlarıyla değerlendiriliyor. GrabCut çalışma ayarı 768 piksel ve 3 iterasyon. [Fiziksel kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
 
+## Sentetik V1 veri seti
+
+200 tasarım yedi kategori ve dört çizim seviyesi için kataloglandı. Her tasarımın sade çizim referansı, segmentasyon sahnesi ve kaynak katmanlarından türetilen ikili maskesi var. Pilot üretimde her seviyeden beş çizim ve tam üretimde dört temas sayfası incelendi. İtfaiye aracının merdiven bağlantıları ve ahtapotun kol ayrımları netleştirildi. Ayrılmış değerlendirme grubu her seviyeden 10 tasarım içeriyor. Yerel görsel çıktılar 37,68 MB, Git'te tutulan temas sayfaları toplam 0,71 MB. Bağımsız ikinci üretimde 606 dosyanın SHA-256 özeti eşleşti. Flutter statik analizi ve 124 Flutter testi başarılı. [Katalog, temas sayfaları ve doğrulama](../datasets/synthetic_v1/README.md).
+
 ## V0.1 kabul durumu
 
 | Alan | Başarılı | Başarısız | Denenmedi |
