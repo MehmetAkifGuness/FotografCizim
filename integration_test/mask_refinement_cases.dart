@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fotograf_cizim/features/area_selection/models/polygon_selection.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/grab_cut_masks.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/grab_cut_processor.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/mask_brush.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_rasterizer.dart';
@@ -34,6 +35,46 @@ const _asymmetricObjectJpeg =
     'h6kDP+AAAAuCb7QAAAh6kDP+AAAAAAAAAAAAAAAAAA//2Q==';
 
 void registerMaskRefinementTests() {
+  testWidgets('native foreground brush recovers from an empty automatic mask', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await _withScene(64, 48, [], (photo) async {
+        final processor = GrabCutProcessor();
+        final polygon = _selection(photo, _selected);
+        await expectLater(
+          processor.segment(photo, polygon),
+          throwsA(GrabCutFailure.emptyResult),
+        );
+
+        // A uniform scene has no color evidence. The brush identifies the
+        // foreground pixels explicitly, with no earlier GrabCut mask to reuse.
+        const center = ui.Offset(26.5, 24.5);
+        final result = await processor.refine(
+          photo,
+          polygon,
+          reference: null,
+          strokes: [_brush(photo, MaskBrush.foreground, center, 4.1)],
+        );
+        try {
+          expect(result.mask.pixels[24 * 64 + 26], 255);
+          expect(result.mask.pixels[24 * 64 + 30], 255);
+          expect(result.mask.pixels[24 * 64 + 31], 0);
+          expect(result.ignoredBrushStrokes, 0);
+          _within(result.mask, _selected);
+          debugPrint(
+            'V01_EMPTY_MASK recovery=passed '
+            'brushUs=${result.grabCutTimings!.brushMicros} '
+            'totalUs=${result.grabCutTimings!.totalMicros}',
+          );
+        } finally {
+          result.dispose();
+        }
+      });
+      await _inspectOriginalExifExamples();
+    });
+  });
+
   testWidgets(
     'foreground brush recovers a camouflaged part of a synthetic object',
     (tester) async {
@@ -299,6 +340,61 @@ Future<void> _compare(
     }
   } finally {
     initial.dispose();
+  }
+}
+
+Future<void> _inspectOriginalExifExamples() async {
+  final directory = await Directory.systemTemp.createTemp('refinement_legacy_');
+  try {
+    for (final orientation in [2, 6]) {
+      final file = await File(
+        '${directory.path}/orientation_$orientation.jpg',
+      ).writeAsBytes(jpegWithOrientation(orientation));
+      final photo = await PhotoPreview.load(file);
+      try {
+        final size = photo.sourceSize;
+        final area = ui.Rect.fromLTRB(
+          size.width / 2,
+          0,
+          size.width,
+          size.height / 2,
+        );
+        final processor = GrabCutProcessor();
+        final polygon = _selection(photo, area);
+        SegmentationResult? initial;
+        var stage = 'automatic';
+        try {
+          initial = await processor.segment(photo, polygon);
+          stage = 'background-edit';
+          final refined = await processor.refine(
+            photo,
+            polygon,
+            reference: initial.mask,
+            strokes: [
+              _brush(
+                photo,
+                MaskBrush.background,
+                ui.Offset(size.width - 4.5, size.height / 4 + .5),
+                1.4,
+              ),
+            ],
+          );
+          refined.dispose();
+          debugPrint('V01_LEGACY_EXIF orientation=$orientation outcome=mask');
+        } on GrabCutFailure catch (failure) {
+          if (failure != GrabCutFailure.emptyResult) rethrow;
+          debugPrint(
+            'V01_LEGACY_EXIF orientation=$orientation stage=$stage outcome=empty',
+          );
+        } finally {
+          initial?.dispose();
+        }
+      } finally {
+        photo.dispose();
+      }
+    }
+  } finally {
+    await directory.delete(recursive: true);
   }
 }
 

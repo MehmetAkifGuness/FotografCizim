@@ -4,6 +4,8 @@ Fotoğraf alma ve önizleme `lib/features/photo_acquisition/`, görüntü geomet
 
 ## Fotoğraf alma ve önizleme
 
+V0.1 kabulünde ayrı debug uygulaması, izole `Pixel_6` üzerinde sentetik bir JPEG ile sınandı. Android, dosya seçicisi açıkken arka plandaki uygulama sürecini `LOW_MEMORY` nedeniyle sonlandırdı. Uygulama etkinliğinin durumu kaydedilmişti. Seçimden sonra uygulama yeni PID ile açıldı ve fotoğraf önizlemesini gösterdi. Kaynak JPEG ile eklentinin kurtardığı kopyanın SHA-256 özetleri eşleşti. [V0.1 kabul durumu](PROGRESS.md#v01-kabul-durumu).
+
 `PhotoAcquisitionService`, üç işlemi arayüzden ayırır: kamera, galeriden tekli seçim ve Android'de kayıp sonuç kurtarma. `ImagePickerPhotoService` gerçek platform işlemlerini yürütür. Ekran açılırken kurtarma denenir ve kurtarılan dosya normal seçimle aynı önizleme doğrulamasından geçer.
 
 Önizleme, kaynak dosyadan Flutter kod çözücüsüyle üretilir. Uzun kenar en fazla 1600 piksele indirilir, kaynak dosya değiştirilmez ve en-boy oranı korunur. Geçersiz dosya veya iptal mevcut önizlemeyi kaldırmaz. Ekranda tutulan önizleme değiştirilirken serbest bırakılır. Kamera dosyası geçici önbellekte kalabilir. Kaldırma işlemi yalnızca ekran seçimini temizler.
@@ -171,7 +173,13 @@ En yüksek **örneklenen** toplam PSS 1024/3 sırasında 371.501 KiB. Sürekli i
 | EXIF 6 fırça hizası | 1,0000 → 0,9913 | 0 → 0 | 0 → 5 | 72,306 | 0,119 | 64,761 |
 | 1024 × 768 kaynak, 768/3, ısınma sonrası | 0,9749 → 0,9974 | 3408 → 340 | 0 → 0 | 2214,519 | 0,825 | 962,527 |
 
-Çakışma ve EXIF örneklerinde işaretler doğru nesne maskesini kasıtlı olarak değiştirdi. Alçalan IoU, hedefe uygulanan kesin etiketlerin etkisini yansıtır. Çakışma testi seçimin dışından başlayıp sınırı geçen fırçanın dış piksellere etki etmediğini de doğruladı. İlk koşuda dört renkli EXIF örneğiyle başlangıç maskesi boş kaldı. İkinci koşu, arka plan payı olan asimetrik bir JPEG ile iki EXIF yönünde fırça hizasını ve kaynak baytlarını doğruladı. Fırça süresi toplam düzeltme süresinin içindedir. Isınma sonrası değer tek emülatör ölçümüdür. Fiziksel cihazda süre ve süreç belleği ölçümü bekliyor.
+Çakışma ve EXIF örneklerinde işaretler doğru nesne maskesini kasıtlı olarak değiştirdi. Alçalan IoU, hedefe uygulanan kesin etiketlerin etkisini yansıtır. Çakışma testi seçimin dışından başlayıp sınırı geçen fırçanın dış piksellere etki etmediğini de doğruladı. İlk koşudaki dört renkli EXIF örneklerinde arka plan fırçasından sonra maske boş kaldı. İkinci koşu, arka plan payı olan asimetrik bir JPEG ile iki EXIF yönünde fırça hizasını ve kaynak baytlarını doğruladı. Fırça süresi toplam düzeltme süresinin içindedir. Isınma sonrası değer tek emülatör ölçümüdür. Fiziksel cihazda süre ve süreç belleği ölçümü bekliyor.
+
+#### V0.1 stabilizasyonu
+
+İzole `Pixel_6` emülatöründe aynı API 37, x86_64 ve 16 KiB çalışma ortamında 19 native entegrasyon senaryosu geçti. Çalıştırıcı kapanışla birlikte 20 başarı bildirdi. Yeni regresyonda tek renkli 64 × 48 kaynakta otomatik GrabCut `emptyResult` döndürdü. Ön plan fırçası, referans maske olmadan beklenen çalışma piksellerini ön plan yaptı ve çokgenin dışına taşmadı. Bu çalıştırmada fırça taraması 28,352 ms ve toplam düzeltme 296,645 ms sürdü.
+
+İlk EXIF örnekleri aynı seçim ve fırçayla tekrar çalıştırıldı. EXIF 2 ve 6 için otomatik işlem maske üretti. Arka plan işareti uygulandığında iki örnek de kontrollü `emptyResult` verdi. Ayrı hizalama örnekleri geçti. 1024 × 768 kaynakta 768/3 ayarıyla otomatik işlem 2224,231 ms, ısınma sonrası fırça taraması 9,616 ms ve toplam düzeltme 2250,356 ms sürdü. Bunlar tek debug emülatör ölçümüdür. Fiziksel cihaz süreleri ve ardışık işlemlerde süreç belleği hakkında henüz ölçüm yoktur.
 
 ## Android OpenCV prototipi
 

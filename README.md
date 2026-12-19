@@ -4,7 +4,7 @@ Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride ç
 
 ## Geliştirme durumu
 
-Android'de fotoğraf alma, serbest alan seçimi, Polygon Mask önizlemesi, GrabCut ve fırçayla maske düzeltme bulunur. Fiziksel cihaz kabulü bekliyor. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
+Android'de fotoğraf alma, serbest alan seçimi, Polygon Mask önizlemesi, GrabCut ve fırçayla maske düzeltme bulunur. V0.1 emülatör kabulünde boş GrabCut maskesinden ve Android süreç kaybından kurtarma doğrulandı. Fiziksel cihaz kabulü bekliyor. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
 
 - Flutter 3.41.3, Dart 3.11.1 ve `image_picker` 1.2.4 (Android API 24+)
 - Android prototipi için Maven Central üzerinden OpenCV 4.13.0 (Apache-2.0)
@@ -77,12 +77,40 @@ $testOptions = @{
 
 ## Android cihaz kabul kontrolü
 
-Android 13 telefonda uygulama, kamera ve sistem fotoğraf seçicisi açıldı. Kamera ve galeriden ayrı ayrı iptal edilip uygulamaya dönüldü. Kullanıcı ek fiziksel cihaz testi bildirmedi. Süreç sonlandırma sonrası seçim kurtarma da henüz doğrulanmadı. [Emülatör denemesi ve test durumu](docs/PROGRESS.md). Aşağıdaki kabul kontrolleri bekliyor.
+V0.1 fiziksel kabulünü telefonda elle gerçekleştirin. Standart debug APK `build/app/outputs/flutter-apk/app-debug.apk` konumundadır. Kimliği `com.example.fotograf_cizim` olan APK'yı telefonda açın. Android paket veya imza uyuşmazlığı bildirirse kurulumu durdurun ve mesajı kaydedin. Mevcut uygulamayı ve verilerini koruyun.
 
-- Kamerayla kişisel bilgi içermeyen bir nesneyi çekip önizlemenin açıldığını doğrulayın.
-- Galeriden güvenli bir dikey, yatay ve büyük (örneğin 12 MP) test görseli seçin. Kenarların kırpılmadığını, yönün doğru göründüğünü ve uygulamanın yanıt verdiğini kontrol edin. Varsa aynalı EXIF örneğini de deneyin.
-- Önizleme açıkken kamera ve galeriyi ayrı ayrı iptal edin. Önceki fotoğrafın yerinde kaldığını doğrulayın. Yeni fotoğrafla değiştirin ve **Fotoğrafı kaldır** ile temizleyin. Kaynak dosyanın galeride kaldığını kontrol edin.
-- Fotoğraf alma düğmelerine art arda dokunun. Tek bir kamera veya seçici açılmalı.
-- Fiziksel cihazda GrabCut sonucunu iki fırçayla düzeltin. Seçim sınırını, cihaz döndürülünce işaretlerin yerini, geri alma ve ileri almayı, temizleyip ilk sonuca dönmeyi ve iptalde uygulanmış maskenin korunmasını kontrol edin.
+### Fotoğraf alma
+
+1. Kamerayla kişisel bilgi içermeyen bir nesne çekin ve onaylayın. Önizlemeyi kontrol edin.
+2. Galeriden farklı bir görsel seçin. Önizlemenin seçtiğiniz görseli gösterdiğini doğrulayın.
+3. Önizleme açıkken kamerayı açın ve çekimi iptal edin.
+4. Galeriyi açın ve seçim yapmadan dönün.
+5. Her iki iptalden sonra önceki fotoğrafın yerinde kaldığını doğrulayın.
+6. Yeni fotoğraf seçin. Önizleme değişmeli ve önceki alan seçimi sıfırlanmalı.
+7. **Fotoğrafı kaldır** ile önizlemeyi temizleyin. Kaynağın galeride kaldığını kontrol edin.
+8. Birer dikey ve yatay fotoğraf seçin. Kenarları ve yönü kontrol edin.
+9. Yaklaşık 12 MP veya daha büyük bir fotoğraf seçin. Açılış süresini ve arayüzün yanıtını kaydedin.
+10. Varsa EXIF yönü 2 olan aynalı ve 6 olan döndürülmüş örnekleri seçin. Belirgin bir işaretin doğru köşede olduğunu kontrol edin.
+11. Kamera ve galeri düğmelerine ayrı ayrı art arda dokunun. Her seferinde tek bir seçici açılmalı.
+12. Deneme öncesi ve sonrası kaynak dosyanın galerideki konumunu ve içeriğini kontrol edin. Mümkünse boyutunu ve SHA-256 özetini karşılaştırın.
+
+### Gerçek fotoğraf kalitesi
+
+Birer basit düz arka planlı, karmaşık arka planlı, arka planla benzer renkli, ince detaylı, gölgeli ve iç boşluklu nesne hazırlayın. Fotoğraflar arasında dikey, yatay ve yüksek çözünürlüklü örnekler olsun. Fotoğrafları cihazda tutun. Sonuçları `F01` gibi kimliklerle paylaşın.
+
+1. Nesnenin çevresinde biraz arka plan kalacak şekilde alanı seçin ve onaylayın.
+2. **Polygon Mask** sonucunu gözlemleyin. **GrabCut ile devam et** ile aynı alanı otomatik işleyin.
+3. **Maskeyi düzelt** ile gereken yerleri işaretleyin ve uygulayın. Her uygulamayı ve sonucu ayrı kaydedin.
+4. Her aşama için eksik nesneyi, fazla arka planı, ince detayları, seçim dışına taşmayı ve istenen sonuca ulaşılıp ulaşılmadığını yazın. Uygulanan manuel düzeltme sayısını kaydedin. Bu gözlemleri nitel olarak yazın. IoU için bağımsız referans maske gerekir.
+
+### Manuel maske düzeltme
+
+1. Yeşil ön plan ve kırmızı arka plan fırçalarını üç boyutta deneyin. Bir hareketi geri alın ve ileri alın. Geri aldıktan sonra yeni hareket çizerek ileri alma geçmişini kontrol edin.
+2. İşaretleri temizleyip iptal edin. Önceki uygulanmış sonuç korunmalı. Tekrar açın, temizleyip uygulayın ve ilk GrabCut sonucuna dönüşü kontrol edin.
+3. Birden fazla düzeltmeyi art arda uygulayın. Bir fırçayı çokgen dışından içine sürükleyin ve seçim dışına taşma olup olmadığını kontrol edin.
+4. Tamamlanmış bir işaretten sonra ekranı döndürün. İşaretin fotoğraftaki yerini kontrol edin. Fotoğrafı değiştirip yeni alan seçin ve eski işaretlerin görünmediğini doğrulayın.
+5. Geçerli GrabCut sonucundan sonra küçük bir seçimde görünür ön planı kırmızı fırçayla kapatıp uygulamayı deneyin. Yetersiz ön plan veya boş maske hatası oluşursa işaretlerin kaldığını ve iptal sonrasında son geçerli sonucun korunduğunu kontrol edin. Hata oluşmazsa bunu kaydedin.
+
+Telefon modeli ve Android sürümüyle birlikte her kontrolü **başarılı**, **başarısız** veya **denenmedi** olarak kaydedin. Mümkünse önizleme için fotoğrafı onayladığınız anda, maske veya düzeltme için ilgili düğmeye dokunduğunuz anda kronometreyi başlatın. Sonuç görününce durdurup yaklaşık bekleme süresini yazın. Takılma, kapanma veya yanlış sonuçta aynı sorunu üreten adımları kaydedin. [V0.1 kabul durumu](docs/PROGRESS.md#v01-kabul-durumu).
 
 [Proje bağlamı](docs/PROJECT_CONTEXT.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md) · [Kararlar](docs/DECISIONS.md) · [İlerleme](docs/PROGRESS.md) · [Geliştirme kuralları](AGENTS.md)

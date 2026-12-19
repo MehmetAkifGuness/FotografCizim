@@ -26,11 +26,26 @@
 
 ## Mevcut görev
 
-Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. GrabCut sonucunu düzeltmek için kullanıcı ön plan ve arka plan işaretleri ekleyebiliyor. Geçici 768 piksel ve 3 iterasyon varsayılanı sürüyor. [Maske sözleşmesi ve manuel düzeltme](ARCHITECTURE.md#manuel-maske-düzeltme).
+V0.1 kabulünde fotoğraf alma, alan seçimi, Polygon Mask, GrabCut ve manuel düzeltme mevcut davranışlarıyla değerlendiriliyor. GrabCut çalışma ayarı 768 piksel ve 3 iterasyon. [Fiziksel kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
+
+## V0.1 kabul durumu
+
+| Alan | Başarılı | Başarısız | Denenmedi |
+| --- | --- | --- | --- |
+| Fiziksel telefonda fotoğraf alma | V0.1 sonucu bekleniyor. | V0.1 hata bildirimi yok. | Kamera çekimi ve onayı, galeri seçimi, iptaller, fotoğrafı koruma/değiştirme/kaldırma, dikey/yatay, büyük ve EXIF etiketli görseller, seri dokunuş ve kaynak dosya kontrolü. |
+| Fiziksel telefonda gerçek fotoğraf kalitesi | Sonuç bekleniyor. | Hata bildirimi yok. | Altı fotoğraf kategorisinde aynı seçim üzerinden üç yöntemin değerlendirmesi. |
+| Fiziksel telefonda manuel düzeltme | Sonuç bekleniyor. | Hata bildirimi yok. | Fırçalar, üç boyut, geçmiş, temizleme, iptal, yeniden uygulama, kenar, döndürme ve oturum sıfırlama. |
+| Fiziksel telefonda kullanıcı bekleme süresi | Ölçüm bekleniyor. | Ölçüm yok. | Önizleme, Polygon Mask, otomatik GrabCut ve manuel düzeltme süreleri. |
+| İzole Pixel 6 üzerinde native regresyon | Mevcut 18 senaryo ve boş otomatik maskeyi ön plan fırçasıyla kurtaran yeni senaryo geçti. | Önceki dört renkli EXIF 2 ve 6 örneklerinde arka plan düzeltmesi yeniden boş maske üretti. Bu, eski örneklerde gözlenen kontrollü algoritma sonucudur. | Fiziksel ARM64 16 KiB çalışma zamanı. |
+| İzole Pixel 6 üzerinde süreç kaybı | Dosya seçici açıkken Android test uygulamasını `LOW_MEMORY` nedeniyle sonlandırdı. Sentetik JPEG seçildiğinde yeni süreçte önizleme açıldı. Kaynak JPEG'in önce/sonra özeti ve kurtarılan önbellek kopyasının SHA-256 özeti eşleşti. | Emülatörün System UI bileşeni başlangıçta bir kez yanıt vermedi. Bekleme sonrası senaryo tamamlandı. | Kamerayla süreç kaybı ve fiziksel telefon davranışı. |
+
+Önceki Android 13 telefon denemelerinde kamera ve sistem seçicisi açılıp iptal edilebildi. Bu denemeler önceki sürüme aittir. Fiziksel ARM64 üzerinde 16 KiB sayfalı çalışma zamanı ayrıca bekliyor.
+
+V0.1 için 124 Flutter testi, statik analiz ve PowerShell 5.1 ile 7'de 18 Android güvenlik senaryosu geçti. Standart debug APK derlendi. `aapt` paket kimliğini `com.example.fotograf_cizim`, `apksigner` Android APK İmza Şeması v2 imzasını doğruladı. V0.1 fiziksel kabulü kullanıcı sonuçlarını bekliyor. [Emülatör ölçümleri](ARCHITECTURE.md#v01-stabilizasyonu).
 
 ## Bekleyen görevler
 
-- Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
+- Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Süreç sonlandırma sonrası galeri kurtarması izole emülatörde doğrulandı. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
 - Fiziksel cihazda GrabCut kabulü ve varsayılan çalışma boyutu ile iterasyonun farklı görüntülerde değerlendirilmesi.
 - Fiziksel cihazda manuel maske düzeltme, ekran döndürme, dokunma ve gerçek fotoğraf performansı kabulü.
 - OpenCV için 16 KB çalışma zamanı x86_64 emülatöründe doğrulandı. Fiziksel ARM64 doğrulaması ve yayın kimliği seçimi açık.
