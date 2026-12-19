@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -7,14 +6,7 @@ import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_pr
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// A synthetic 32 × 16 JPEG with four different solid-colour quadrants.
-const _jpeg =
-    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYH'
-    'BwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcI'
-    'DAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAAR'
-    'CAAQACADAREAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAkICv/EABQQAQAAAAAAAAAA'
-    'AAAAAAAAAAD/xAAXAQEBAQEAAAAAAAAAAAAAAAAACAoJ/8QAFBEBAAAAAAAAAAAAAAAAAAAA'
-    'AP/aAAwDAQACEQMRAD8AyWmd3AAUATexjgIttdDpgA6sGH9SAD//2Q==';
+import 'support/oriented_jpeg.dart';
 
 void main() {
   const red = (240, 16, 16);
@@ -43,7 +35,7 @@ void main() {
         addTearDown(() => directory.delete(recursive: true));
         final file = await File(
           '${directory.path}/synthetic.jpg',
-        ).writeAsBytes(_jpegWithOrientation(orientation));
+        ).writeAsBytes(jpegWithOrientation(orientation));
 
         final preview = await PhotoPreview.load(file);
         addTearDown(preview.dispose);
@@ -93,7 +85,7 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
       final file = await File(
         '${directory.path}/mirrored.jpg',
-      ).writeAsBytes(_jpegWithOrientation(2));
+      ).writeAsBytes(jpegWithOrientation(2));
       final photo = await PhotoPreview.load(file);
       addTearDown(photo.dispose);
       final selection = PolygonSelection.tryCreate(
@@ -152,50 +144,4 @@ void main() {
     expect(pixels.getUint8(bottom), lessThan(80));
     expect(pixels.getUint8(bottom + 2), greaterThan(180));
   });
-}
-
-List<int> _jpegWithOrientation(int? orientation) {
-  final jpeg = base64Decode(_jpeg);
-  if (orientation == null) return jpeg;
-
-  // APP1 marker and a little-endian TIFF IFD with the Orientation tag.
-  final exif = [
-    0xff,
-    0xe1,
-    0,
-    34,
-    0x45,
-    0x78,
-    0x69,
-    0x66,
-    0,
-    0,
-    0x49,
-    0x49,
-    42,
-    0,
-    8,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0x12,
-    0x01,
-    3,
-    0,
-    1,
-    0,
-    0,
-    0,
-    orientation,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-  ];
-  return [...jpeg.take(2), ...exif, ...jpeg.skip(2)];
 }

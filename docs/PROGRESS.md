@@ -13,20 +13,22 @@
 - Fiziksel Android 13 telefonda, ayrı debug uygulamasının önbelleğine yüklenen sentetik JPEG ile alan düzenleyicisi açıldı. Dokunuşlarla çizilen çokgen kapandı, yarı saydam dolgu ve onay doğrulandı. Düzenleyici yeniden açıldığında çizilen çokgen aynı piksel konumlarında görüntülendi.
 - Polygon Mask için 55 mevcut test korundu ve 25 yeni testle toplam 80 otomatik test geçti. Windows ve Android ön performans ölçümleri [mimari belgede](ARCHITECTURE.md#ön-performans-ölçümü) kaydedildi.
 - Android 13 telefonda ayrı debug paketi ve uygulama önbelleğindeki sentetik JPEG ile iki farklı alan seçilip ayrıştırıldı. Seçim içi renkler ve dışarıdaki dama gösterimi fiziksel ekranın piksel örnekleriyle doğrulandı. İkinci seçim sonucu değişti ve kaynak dosyanın baytları korundu.
+- Resmi OpenCV 4.13.0 AAR'ı Android Kotlin köprüsüne bağlandı. Mevcut 80 test korundu ve dokuz yeni Dart testiyle toplam 89 test geçti. Debug APK oluşturuldu. [Bağımlılık, paket boyutu ve 16 KB hizalama](ARCHITECTURE.md#android-opencv-prototipi).
+- Android 13 `arm64-v8a` telefonda geçici test paketiyle altı entegrasyon testi geçti. JNI 4.13.0 sürümünü, beklenen örnek maskeyi ve BGR köşelerini döndürdü. Native girdi denetimi, sentetik EXIF 2 ve 6, kaynak baytlarının korunması ve straight RGBA doğrulandı. Üç çözünürlükte [performans ölçümü](ARCHITECTURE.md#fiziksel-android-ölçümleri) alındı.
 
 ## Mevcut görev
 
-Polygon Mask kaynak boyutlu ikili maske ve şeffaf ayrıştırma önizlemesi üretiyor. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
+Polygon Mask kaynak boyutlu ikili maske ve şeffaf ayrıştırma önizlemesi üretiyor. OpenCV köprüsü, mevcut akıştan bağımsız Android doğrulama prototipidir. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
 - V0.1 için GrabCut ve yöntemler arası geri dönüş. Örnekleme, nokta ve maske boyutu sınırlarının farklı cihazlarda değerlendirilmesi.
-- OpenCV entegrasyon adayını cihazda doğrulamak, kalıcı uygulama kimliğini yayın öncesi seçmek.
+- OpenCV'nin 16 KB sayfalı Android ortamında çalışma zamanını doğrulamak ve kalıcı uygulama kimliğini yayın öncesi seçmek.
 
 ## Tespit edilen sorunlar
 
-OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi nedeniyle yazılamıyordu. Çalışma yeni proje konumunda doğrulandı. Bu Android akışı uygulama düzeyinde kamera veya medya izni istemediği için gerçek izin reddi testi uygulanmadı. İzin reddi ve kayıp veri sonucu sahte servisle test edildi. Kurulu `image_picker_android` 0.8.13+17 sürümünün tekli fotoğraf hata kodları servisle karşılaştırıldı. Kamera izni, kamera bulunamaması ve geçersiz görsel URI kodları karşılanıyor. `already_active` ve `no_activity` genel hata yoluna düşüyor. OpenCV paketleme ve görüntü işleme performansı henüz ölçülmedi.
+OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi nedeniyle yazılamıyordu. Çalışma yeni proje konumunda doğrulandı. Bu Android akışı uygulama düzeyinde kamera veya medya izni istemediği için gerçek izin reddi testi uygulanmadı. İzin reddi ve kayıp veri sonucu sahte servisle test edildi. Kurulu `image_picker_android` 0.8.13+17 sürümünün tekli fotoğraf hata kodları servisle karşılaştırıldı. Kamera izni, kamera bulunamaması ve geçersiz görsel URI kodları karşılanıyor. `already_active` ve `no_activity` genel hata yoluna düşüyor.
 
 İzole Pixel 6 emülatöründe (API 37) sentetik JPEG, sistem seçicisinde açıldı. Uygulama süreci seçici açıkken sonlandırıldı. Android, kaydedilmiş etkinlik durumu bulunmadığı için uygulamanın etkinliğini kaldırdı ve JPEG seçimi sonrasında uygulamayı yeniden başlatmadı. Tekrar denemesinde de düşük bellek nedeniyle süreç kaybedildi. Bu deneme gerçek seçim kurtarmasını doğrulamadı.
 

@@ -89,6 +89,38 @@ Fiziksel Android 13 (2209116AG) telefonda ayrı debug paketinde, sentetik ve EXI
 
 Polygon Mask, seçilen çokgenin içini ön plan olarak işaretler. GrabCut, seçimden türetilen başlangıç maskesiyle nesne sınırını iyileştirmeyi hedefler. Yöntemler ayrı ayrı seçilir ve Flutter widget'ı gerektirmeden test edilir. GrabCut hata verdiğinde veya geçerli sonuç üretemediğinde aynı seçimle Polygon Mask kullanılabilir. Önizleme hangi yöntemin sonuç ürettiğini gösterir. Kullanıcının iptali işleme hatası olarak değerlendirilmez.
 
-Polygon Mask'in CPU yoğun aşamaları ayrı bir isolate'ta yürütülür. Android'de OpenCV'yi Kotlin ile bağlamak ve Flutter'dan `MethodChannel` aracılığıyla çağırmak aday çözümdür. Native iş arka planda yürütülmeli. Paket boyutu, veri kopyalama, bellek, süre ve iOS'a uyarlama maliyeti küçük bir prototiple ölçülmeden bu yaklaşım seçilmeyecek. [Flutter platform kanalları](https://docs.flutter.dev/platform-integration/platform-channels)
+Polygon Mask'in CPU yoğun aşamaları ayrı bir isolate'ta yürütülür. Android OpenCV prototipi ayrı bir Kotlin köprüsünde çalışır. Polygon Mask, yerel kütüphane yüklenemese de Flutter hattını kullanır.
 
 EXIF köşeleri, kenar boşlukları ve dönüşüm sınırları sentetik testlerle, hesaplanan çizim dikdörtgeni ise `RawImage` piksel örnekleriyle doğrulandı. Polygon Mask'in piksel ve EXIF hizası sentetik görüntülerle doğrulanır. GrabCut hata yolu ve yöntemlerin birlikte çalışması ileride test edilecek. Fiziksel Android cihazda fotoğraf alma kabulü ve EXIF önizlemesi için bekleyen kontroller [ilerleme belgesinde](PROGRESS.md) listelenir.
+
+## Android OpenCV prototipi
+
+- `OpenCvBridge.getStatus` Kotlin'de ilk istekte `OpenCVLoader.initLocal()` çağırır ve JNI üzerinden `Core.getVersionString()` sonucunu döndürür. Başlatma süresi mikrosaniye cinsindedir. Köprüde sürüm önbelleğe alındığında başlatma süresi sıfır gelir. Eksik kanal veya bulunamayan native kütüphane Dart'ta sürümsüz durum döndürür.
+- `probeRgba`, `width`, `height` ve `rgbaBytes` alır. Satırlar yukarıdan aşağıya, pikseller soldan sağa ve kanallar straight RGBA sırasındadır. `Uint8List`, standart Flutter codec üzerinden `ByteArray` olarak taşınır. İki tarafta kenarlar 1–1600 aralığında ve bayt uzunluğu tam `width × height × 4` olmalıdır. Kotlin çarpımı geniş tamsayı ile doğrular.
+- Girdi `CV_8UC4` Mat'e yazılır ve `COLOR_RGBA2BGR` ile dönüştürülür. Yanıt, boyutları, her piksel için bir 0 veya 255 bayt içeren satır sıralı maskeyi, 12 BGR köşe baytını (sol üst, sağ üst, sol alt, sağ alt) ve native süreleri taşır. Test maskesi kırmızı tonları seçen sabit bir OpenCV eşiğidir.
+- `probeImage`, mevcut `PhotoPreview.image` örneğini `rawStraightRgba` olarak çıkarır. Mat ve maske önizleme piksel uzayında yer alır. EXIF yönü ve aynalama Flutter kod çözücüsünden gelir. Android dosyayı açmaz. GrabCut için geçici 1600 piksel sınırı, maske çözünürlüğü ve alpha politikası yeniden değerlendirilecektir.
+- `MainActivity` köprüyü Flutter engine'e bağlar ve engine temizliğinde handler'ı kaldırır. Android'de seri arka plan `TaskQueue` tüm native çağrıları sıraya alır. Dart, isolate başına tek görüntü isteğine izin verir. Bütün Mat'ler `finally` ile serbest bırakılır. İstemcinin beklemeyi bırakması, kabul edilen native çağrıyı iptal etmez. [Flutter platform kanalları](https://docs.flutter.dev/platform-integration/platform-channels).
+
+Gradle bağımlılığı `org.opencv:opencv:4.13.0` olarak sabitlendi. OpenCV AAR minimum API 21 bildirir ve `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` dizinlerinde `libopencv_java4.so` ile `libc++_shared.so` içerir. POM, `kotlin-stdlib-jdk8:1.5.20` bildirir. Debug çalışma zamanında Gradle, `kotlin-stdlib-jdk8` ve `kotlin-stdlib-jdk7` için 1.8.20, `kotlin-stdlib` için 2.2.20 çözümledi. Araç zinciri AGP 8.11.1, Kotlin 2.2.20, Gradle 8.14, compile/target API 36, minimum API 24 ve NDK 28.2.13676358 kullanır. APK'da `assets/licenses/opencv/` altında OpenCV'nin Apache-2.0 lisansı, resmi Android SDK'nın üçüncü taraf bildirimleri ve AAR'daki C++ çalışma zamanı için LLVM lisansları bulunur. SDK bildirim dizini isteğe bağlı bileşenlerin bildirimlerini de içerir. [Maven Central](https://central.sonatype.com/artifact/org.opencv/opencv/4.13.0) · [OpenCV lisansı](https://opencv.org/License/) · [OpenCV 4.13.0 Android SDK](https://github.com/opencv/opencv/releases/tag/4.13.0) · [LLVM lisans kaynakları](https://android.googlesource.com/toolchain/llvm-project/+/d8003a456d14a3deb8054cdaa529ffbf02d9b262/).
+
+### APK ve 16 KB sayfa hizası
+
+Aynı debug derlemesinde APK 159.116.550 bayttan 272.615.268 bayta çıktı (+113.498.718 bayt, %71,33). İlk Gradle indirmesi Maven Central DNS hatasıyla durdu. Yeniden derlemede Maven Central SHA-256 değeriyle eşleşen resmi AAR geçici yerel Maven dizininden okundu.
+
+APK'da `arm64-v8a`, `armeabi-v7a` ve `x86_64` bulunur. `zipalign -c -P 16 -v 4` doğrulaması başarılı. `llvm-readelf -lW` ile iki OpenCV native dosyasının bütün LOAD bölümleri iki 64 bit ABI'de `0x4000`, 32 bit `armeabi-v7a` için `0x1000` hizalı bulundu. AAR'daki 32 bit `x86` dosyaları da `0x1000` hizalı ve APK'da yer almıyor. APK'daki diğer 64 bit kütüphanelerin LOAD hizası `0x10000`. 16 KB sayfa kullanan bir Android çalışma zamanı bu görevde test edilmedi. [Android 16 KB sayfa gereksinimleri](https://developer.android.com/guide/practices/page-sizes).
+
+### Fiziksel Android ölçümleri
+
+Model 2209116AG, Android 13 (API 33), arm64-v8a, 4 KB sayfa. Ayrı uygulama kimliğiyle debug paketi kullanıldı. Üç çözünürlüğün her birinde üç ısınma ve on ölçüm yapıldı. JNI soğuk başlatma ilk çalıştırmada 16,442 ms, bellek örnekleri için yapılan ikinci çalıştırmada 39,911 ms sürdü. Önbellekteki sürüm için ilk çalıştırmadaki Dart kanal çağrısı medyan 0,968 ms (0,904–1,573).
+
+Aşağıdaki değerler milisaniye cinsinden medyan (minimum–maksimum) olarak verildi.
+
+| Boyut | Flutter piksel çıkarma | Kanal gidiş–dönüş | Kanal ek süresi | Mat + renk | Maske | Native toplam | Uçtan uca |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 × 384 | 7,09 (6,32–9,64) | 8,02 (3,91–43,85) | 5,63 (2,75–19,42) | 1,08 (0,44–23,65) | 0,48 (0,43–1,34) | 2,50 (1,16–24,43) | 15,09 (11,81–50,96) |
+| 1024 × 768 | 24,17 (21,57–33,43) | 21,32 (19,29–60,05) | 13,06 (8,71–49,09) | 4,27 (2,66–17,30) | 1,75 (1,62–4,81) | 10,04 (5,66–19,83) | 47,84 (42,10–84,44) |
+| 1600 × 1200 | 51,98 (47,45–57,61) | 45,05 (28,15–77,25) | 21,77 (16,97–44,38) | 11,68 (3,36–19,86) | 5,84 (4,06–14,00) | 19,79 (9,37–32,87) | 96,30 (75,76–134,45) |
+
+Kanal gidiş–dönüş süresi native çalışmayı içerir. Kanal ek süresi, her örnekte native sürenin gidiş–dönüş süresinden çıkarılmasıyla hesaplandı ve kodlama, kuyruk ile aktarımın iki yönünü birlikte kapsar. Gidiş ve dönüş süreleri ayrı ayrı ölçülemedi. Mat ve renk sütunu RGBA Mat'e yazmayı ve BGR dönüşümünü, maske sütunu eşiklemeyi ölçer. Native toplam, köşe ve maske verisini okumayı ve Mat'lerin serbest bırakılmasını da içerir. Sonuçlar sentetik OpenCV prototipine aittir.
+
+İkinci çalıştırmada ADB `dumpsys meminfo` ile debug test sürecinin PSS değeri OpenCV yüklenmeden önce 249.191 KiB (~243,4 MiB), üç boyuttaki işlemler tamamlandıktan sonra 351.769 KiB (~343,5 MiB) ölçüldü. Bu iki yaklaşık anlık örnek, Flutter test süreci ve Android bellek muhasebesini birlikte yansıtır. Ölçüm tepe bellek tüketimini veya OpenCV'ye özel tahsisleri ayırmaz.

@@ -7,6 +7,7 @@ Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride ç
 Android'de fotoğraf alma, serbest alan seçimi ve Polygon Mask önizlemesi kullanılabilir. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
 
 - Flutter 3.41.3, Dart 3.11.1 ve `image_picker` 1.2.4 (Android API 24+)
+- Android prototipi için Maven Central üzerinden OpenCV 4.13.0 (Apache-2.0)
 - İlk hedef Android, iOS desteği ilerisi için değerlendirilecek
 - Android araç zinciri için Android SDK ve JDK, proje yönetimi için Git
 - Geçici Android uygulama kimliği `com.example.fotograf_cizim`. Yayın öncesinde kalıcı kimlik seçilecek.
@@ -36,6 +37,19 @@ flutter test
 Fotoğrafı açtıktan sonra **Alan Seç** ile bir çokgen çizin ve onaylayın. **Alanı Ayır** seçimin dışını şeffaf gösterir. Yöntem nesneyi otomatik tanımaz. Seçim içindeki arka plan, fotoğrafın diğer pikselleriyle birlikte korunur.
 
 Kaynak maske en fazla 32 milyon piksel için üretilir. Ayrıştırma sonucu, önizleme boyutunda ve dama deseninin üzerinde gösterilir. Tam çözünürlüklü PNG dışa aktarma bu sürümde yoktur. [Piksel kuralları, performans ve sınırlamalar](docs/ARCHITECTURE.md#polygon-mask).
+
+## Android OpenCV prototipi
+
+Kotlin köprüsü gerçek JNI sürümünü ve sentetik RGBA verisinin renk, EXIF ve maske sonuçlarını doğrular. Uygulamanın Polygon Mask akışı bu köprüye bağlı değildir. [Veri sözleşmesi, lisanslar, APK ve ölçümler](docs/ARCHITECTURE.md#android-opencv-prototipi).
+
+Bağlı Android cihazda smoke testi ve isteğe bağlı süre ölçümü:
+
+```sh
+flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği>
+flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği> --dart-define=OPENCV_BENCHMARK=true
+```
+
+Bu komutlar çalışma kopyasının Android uygulama kimliğini cihaza kurar. Cihazdaki mevcut uygulamayı korumak için testi ayrı çalışma kopyasında geçici bir `applicationId` ile çalıştırın.
 
 ## Android cihaz kabul kontrolü
 
