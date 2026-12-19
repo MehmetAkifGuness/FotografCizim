@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../area_selection/models/polygon_selection.dart';
 import '../../area_selection/presentation/area_selection_screen.dart';
+import '../../image_segmentation/logic/polygon_mask_processor.dart';
+import '../../image_segmentation/presentation/polygon_mask_screen.dart';
 import '../data/photo_acquisition_service.dart';
 import 'photo_preview.dart';
 
@@ -20,11 +22,12 @@ class PhotoAcquisitionScreen extends StatefulWidget {
 class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
   PhotoPreview? _preview;
   PolygonSelection? _selection;
-  bool _isEditingArea = false;
+  final _maskProcessor = PolygonMaskProcessor();
+  bool _photoToolOpen = false;
   String? _pendingMessage;
   ({String text, bool isError})? _feedback;
 
-  bool get _isBusy => _pendingMessage != null || _isEditingArea;
+  bool get _isBusy => _pendingMessage != null || _photoToolOpen;
 
   @override
   void initState() {
@@ -102,32 +105,45 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
 
   Future<void> _openAreaSelection() async {
     final preview = _preview;
-    if (preview == null || _isBusy) return;
-
-    final navigator = Navigator.of(context);
-    final editorPreview = preview.clone();
-    final initialSelection = _selection;
-    final route = MaterialPageRoute<PolygonSelection>(
-      builder: (_) => AreaSelectionScreen(
-        preview: editorPreview,
-        initialSelection: initialSelection,
+    final previousSelection = _selection;
+    final result = await _openPhotoTool<PolygonSelection>(
+      (photo) => AreaSelectionScreen(
+        preview: photo,
+        initialSelection: previousSelection,
       ),
     );
-    setState(() => _isEditingArea = true);
-    PolygonSelection? result;
+    if (mounted && result != null && identical(_preview, preview)) {
+      setState(() => _selection = result);
+    }
+  }
+
+  Future<void> _openPolygonMask() async {
+    final selection = _selection;
+    if (selection == null) return;
+    await _openPhotoTool<void>(
+      (photo) => PolygonMaskScreen(
+        photo: photo,
+        selection: selection,
+        segment: _maskProcessor.segment,
+      ),
+    );
+  }
+
+  Future<T?> _openPhotoTool<T>(Widget Function(PhotoPreview) screen) async {
+    final preview = _preview;
+    if (preview == null || _isBusy) return null;
+
+    final navigator = Navigator.of(context);
+    final toolPreview = preview.clone();
+    final route = MaterialPageRoute<T>(builder: (_) => screen(toolPreview));
+    setState(() => _photoToolOpen = true);
     try {
-      result = await navigator.push(route);
+      final result = await navigator.push(route);
       await route.completed;
+      return result;
     } finally {
-      editorPreview.dispose();
-      if (mounted) {
-        setState(() {
-          _isEditingArea = false;
-          if (result != null && identical(_preview, preview)) {
-            _selection = result;
-          }
-        });
-      }
+      toolPreview.dispose();
+      if (mounted) setState(() => _photoToolOpen = false);
     }
   }
 
@@ -198,8 +214,15 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
                         icon: const Icon(Icons.gesture),
                         label: const Text('Alan Seç'),
                       ),
-                      if (_selection != null)
+                      if (_selection != null) ...[
                         const Text('Alan seçildi', textAlign: TextAlign.center),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: _isBusy ? null : _openPolygonMask,
+                          icon: const Icon(Icons.layers_outlined),
+                          label: const Text('Alanı Ayır'),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Text(
                         'Fotoğrafı değiştir',

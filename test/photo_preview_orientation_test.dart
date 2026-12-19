@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:fotograf_cizim/features/area_selection/models/polygon_selection.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_processor.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,6 +83,42 @@ void main() {
       },
     );
   }
+
+  test(
+    'polygon masking follows the decoder’s horizontally mirrored EXIF space',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'mask_mirror_test_',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final file = await File(
+        '${directory.path}/mirrored.jpg',
+      ).writeAsBytes(_jpegWithOrientation(2));
+      final photo = await PhotoPreview.load(file);
+      addTearDown(photo.dispose);
+      final selection = PolygonSelection.tryCreate(
+        sourceSize: photo.sourceSize,
+        points: const [
+          ui.Offset.zero,
+          ui.Offset(16, 0),
+          ui.Offset(16, 8),
+          ui.Offset(0, 8),
+        ],
+      )!;
+      final result = await PolygonMaskProcessor().segment(photo, selection);
+      addTearDown(result.dispose);
+      final rgba = (await result.preview.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!;
+      final inside = (3 * 32 + 3) * 4;
+      final right = (3 * 32 + 18) * 4;
+      expect(rgba.getUint8(inside), lessThan(80));
+      expect(rgba.getUint8(inside + 1), greaterThan(180));
+      expect(rgba.getUint8(inside + 3), 255);
+      expect(rgba.getUint32(right), 0);
+      expect(rgba.getUint32((10 * 32 + 3) * 4), 0);
+    },
+  );
 
   test('bounds a large EXIF-rotated JPEG without rewriting it', () async {
     final directory = await Directory.systemTemp.createTemp(

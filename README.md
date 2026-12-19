@@ -4,7 +4,7 @@ Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride ç
 
 ## Geliştirme durumu
 
-Android'de kamera ve galeriden tek fotoğraf alma, kırpmadan önizleme, değiştirme ve kaldırma akışları eklendi. Fotoğraflar cihazda kalır. Nesne ayrıştırma, çizim araçları ve puanlama plan aşamasındadır.
+Android'de fotoğraf alma, serbest alan seçimi ve Polygon Mask önizlemesi kullanılabilir. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
 
 - Flutter 3.41.3, Dart 3.11.1 ve `image_picker` 1.2.4 (Android API 24+)
 - İlk hedef Android, iOS desteği ilerisi için değerlendirilecek
@@ -30,6 +30,12 @@ Cihaz kimliğini `flutter devices` çıktısından alın. Debug APK için `flutt
 flutter analyze
 flutter test
 ```
+
+## Polygon Mask
+
+Fotoğrafı açtıktan sonra **Alan Seç** ile bir çokgen çizin ve onaylayın. **Alanı Ayır** seçimin dışını şeffaf gösterir. Yöntem nesneyi otomatik tanımaz. Seçim içindeki arka plan, fotoğrafın diğer pikselleriyle birlikte korunur.
+
+Kaynak maske en fazla 32 milyon piksel için üretilir. Ayrıştırma sonucu, önizleme boyutunda ve dama deseninin üzerinde gösterilir. Tam çözünürlüklü PNG dışa aktarma bu sürümde yoktur. [Piksel kuralları, performans ve sınırlamalar](docs/ARCHITECTURE.md#polygon-mask).
 
 ## Android cihaz kabul kontrolü
 

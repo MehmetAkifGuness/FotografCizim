@@ -6,6 +6,7 @@ import 'package:fotograf_cizim/app.dart';
 import 'package:fotograf_cizim/features/area_selection/presentation/area_selection_screen.dart';
 import 'package:fotograf_cizim/features/area_selection/presentation/selection_painter.dart';
 import 'package:fotograf_cizim/features/image_geometry/image_viewport_transform.dart';
+import 'package:fotograf_cizim/features/image_segmentation/presentation/polygon_mask_screen.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/data/photo_acquisition_service.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 import 'package:flutter/material.dart';
@@ -422,6 +423,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Alan seçildi'), findsNothing);
       expect(find.text('Alan Seç'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'opens Polygon Mask only for a confirmed selection and returns to that selection',
+    (tester) async {
+      final service = FakePhotoService()..gallery = () async => portrait;
+      await tester.pumpWidget(PhotoDrawingApp(photoService: service));
+      await tester.pumpAndSettle();
+      final segment = find.text('Alanı Ayır');
+      expect(segment, findsNothing);
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => preview.evaluate().isNotEmpty,
+      );
+      expect(segment, findsNothing);
+
+      await _enterAreaEditor(tester);
+      final points = await _drawArea(tester);
+      await tester.tap(find.text('Seçimi Onayla'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(segment);
+
+      final resultImage = find.descendant(
+        of: find.byType(PolygonMaskScreen),
+        matching: find.byType(RawImage),
+      );
+      await tester.tap(segment);
+      await _waitFor(
+        tester,
+        () async {},
+        () => resultImage.evaluate().isNotEmpty,
+      );
+      expect(find.text('Polygon Mask'), findsOneWidget);
+      expect(tester.widget<RawImage>(resultImage).image!.height, 60);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await _enterAreaEditor(tester);
+      expect(_areaPainter(tester).selection?.points, points);
     },
   );
 

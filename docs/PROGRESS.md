@@ -11,15 +11,17 @@
 - Yönü düzeltilmiş kaynak boyutu, önizleme boyutu ve yerel çizim dikdörtgeni ayrıldı. Çift yönlü görüntü geometrisi, sekiz EXIF yönü, etiketsiz JPEG ve piksel karşılaştırmalı `RawImage` testi eklendi. Toplam 34 otomatik test geçti.
 - Serbest alan seçimi, çokgen doğrulaması ve fotoğraf başına seçim durumu eklendi. 34 mevcut test korundu ve 21 yeni testle toplam 55 otomatik test geçti.
 - Fiziksel Android 13 telefonda, ayrı debug uygulamasının önbelleğine yüklenen sentetik JPEG ile alan düzenleyicisi açıldı. Dokunuşlarla çizilen çokgen kapandı, yarı saydam dolgu ve onay doğrulandı. Düzenleyici yeniden açıldığında çizilen çokgen aynı piksel konumlarında görüntülendi.
+- Polygon Mask için 55 mevcut test korundu ve 25 yeni testle toplam 80 otomatik test geçti. Windows ve Android ön performans ölçümleri [mimari belgede](ARCHITECTURE.md#ön-performans-ölçümü) kaydedildi.
+- Android 13 telefonda ayrı debug paketi ve uygulama önbelleğindeki sentetik JPEG ile iki farklı alan seçilip ayrıştırıldı. Seçim içi renkler ve dışarıdaki dama gösterimi fiziksel ekranın piksel örnekleriyle doğrulandı. İkinci seçim sonucu değişti ve kaynak dosyanın baytları korundu.
 
 ## Mevcut görev
 
-Serbest alan seçimi ve kaynak koordinatlarında kapalı çokgen onayı tamamlandı. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
+Polygon Mask kaynak boyutlu ikili maske ve şeffaf ayrıştırma önizlemesi üretiyor. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
-- V0.1 için Polygon Mask, GrabCut ve ayrıştırma sonucu önizleme. Örnekleme ve nokta sınırının farklı cihazlarda gerçek çizgilerle değerlendirilmesi.
+- V0.1 için GrabCut ve yöntemler arası geri dönüş. Örnekleme, nokta ve maske boyutu sınırlarının farklı cihazlarda değerlendirilmesi.
 - OpenCV entegrasyon adayını cihazda doğrulamak, kalıcı uygulama kimliğini yayın öncesi seçmek.
 
 ## Tespit edilen sorunlar
@@ -32,4 +34,4 @@ Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_
 
 ## Sonraki adım
 
-Fiziksel Android fotoğraf kabul kontrollerini tamamlamak. Sonraki görevde onaylanan çokgeni, aynı yönü düzeltilmiş kaynak piksel uzayında Polygon Mask'e girdi olarak kullanmak.
+Fiziksel Android fotoğraf kabul kontrollerini tamamlamak. Sonraki ayrıştırma yönteminde aynı yönü düzeltilmiş kaynak piksel uzayını korumak.
