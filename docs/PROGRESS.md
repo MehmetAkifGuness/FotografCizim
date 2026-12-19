@@ -10,6 +10,7 @@
 - Kabul kontrolünde mevcut 16 test korundu. Eklenen sentetik JPEG testi, 3200 × 1800 piksel kaynak ve EXIF yönü 6 ile 900 × 1600 piksel önizlemeyi ve kaynak dosyanın değişmediğini doğruladı. Toplam 17 otomatik test geçti.
 - Yönü düzeltilmiş kaynak boyutu, önizleme boyutu ve yerel çizim dikdörtgeni ayrıldı. Çift yönlü görüntü geometrisi, sekiz EXIF yönü, etiketsiz JPEG ve piksel karşılaştırmalı `RawImage` testi eklendi. Toplam 34 otomatik test geçti.
 - Serbest alan seçimi, çokgen doğrulaması ve fotoğraf başına seçim durumu eklendi. 34 mevcut test korundu ve 21 yeni testle toplam 55 otomatik test geçti.
+- Fiziksel Android 13 telefonda, ayrı debug uygulamasının önbelleğine yüklenen sentetik JPEG ile alan düzenleyicisi açıldı. Dokunuşlarla çizilen çokgen kapandı, yarı saydam dolgu ve onay doğrulandı. Düzenleyici yeniden açıldığında çizilen çokgen aynı piksel konumlarında görüntülendi.
 
 ## Mevcut görev
 
@@ -27,7 +28,7 @@ OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi
 
 İzole Pixel 6 emülatöründe (API 37) sentetik JPEG, sistem seçicisinde açıldı. Uygulama süreci seçici açıkken sonlandırıldı. Android, kaydedilmiş etkinlik durumu bulunmadığı için uygulamanın etkinliğini kaldırdı ve JPEG seçimi sonrasında uygulamayı yeniden başlatmadı. Tekrar denemesinde de düşük bellek nedeniyle süreç kaybedildi. Bu deneme gerçek seçim kurtarmasını doğrulamadı.
 
-Android 13 telefon ADB üzerinden görüldü. Ayrı test APK'sının kurulumu `INSTALL_FAILED_USER_RESTRICTED` ile reddedildi. Bu nedenle serbest seçim ekranının açılışı ve çizim akışı fiziksel cihazda bekliyor.
+Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_RESTRICTED` ile reddedildi. Kullanıcının kurulum onayından sonra yeniden deneme başarılı oldu. Önceki kamera ve galeri kabul senaryoları bu denemede çalıştırılmadı.
 
 ## Sonraki adım
 
