@@ -8,10 +8,11 @@
 - Fotoğraf alma ekranı için bağımlılık çözümleme, biçimlendirme, statik analiz, 16 otomatik test ve debug APK derlemesi tamamlandı.
 - Debug APK Android 13 telefona kuruldu. Başlangıç ekranı, kamera ve sistem fotoğraf seçicisinin açılması ile her ikisinin iptalinden sonra ekrana dönüş doğrulandı. Kullanıcı bu denemeler dışında ek fiziksel cihaz doğrulaması bildirmedi.
 - Kabul kontrolünde mevcut 16 test korundu. Eklenen sentetik JPEG testi, 3200 × 1800 piksel kaynak ve EXIF yönü 6 ile 900 × 1600 piksel önizlemeyi ve kaynak dosyanın değişmediğini doğruladı. Toplam 17 otomatik test geçti.
+- Yönü düzeltilmiş kaynak boyutu, önizleme boyutu ve yerel çizim dikdörtgeni ayrıldı. Çift yönlü görüntü geometrisi, sekiz EXIF yönü, etiketsiz JPEG ve piksel karşılaştırmalı `RawImage` testi eklendi. Toplam 34 otomatik test geçti.
 
 ## Mevcut görev
 
-Fotoğraf alma modülünün otomatik kabul kontrolleri tamamlandı. Fiziksel cihaz kabulü, yalnızca açılış ve iptal denemeleriyle sınırlı.
+Görüntü geometrisi altyapısı tamamlandı. Fotoğraf alma modülünün fiziksel cihaz kabulü, yalnızca açılış ve iptal denemeleriyle sınırlı.
 
 ## Bekleyen görevler
 
@@ -27,4 +28,4 @@ OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi
 
 ## Sonraki adım
 
-Fiziksel Android kabul kontrollerini tamamlamak. Polygon Mask çalışmasından önce yönü düzeltilmiş kaynak piksel uzayını ve ekran koordinatlarıyla eşlemesini doğrulamak.
+Fiziksel Android kabul kontrollerini tamamlamak. Sonraki görevde serbest alan seçimini doğrulanmış görüntü geometrisiyle kaynak uzayına bağlamak. Polygon Mask veya GrabCut geliştirilirken kaynak ve maske yönünü aynı piksel uzayında doğrulamak.

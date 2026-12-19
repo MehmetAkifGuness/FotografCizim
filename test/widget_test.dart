@@ -3,9 +3,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fotograf_cizim/app.dart';
+import 'package:fotograf_cizim/features/image_geometry/image_viewport_transform.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/data/photo_acquisition_service.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -84,6 +86,79 @@ void main() {
     expect(image.width, greaterThan(image.height));
     expect(empty, findsNothing);
   });
+
+  testWidgets(
+    'matches the painted RawImage bounds in widget-local coordinates',
+    (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(640, 960);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      const captureKey = Key('photo-screen-capture');
+      final service = FakePhotoService()..gallery = () async => landscape;
+
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: PhotoDrawingApp(photoService: service),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _waitFor(
+        tester,
+        () => tester.tap(gallery),
+        () => preview.evaluate().isNotEmpty,
+      );
+
+      final image = tester.widget<RawImage>(preview).image!;
+      final transform = ImageViewportTransform(
+        sourceSize: const Size(60, 30),
+        previewSize: Size(image.width.toDouble(), image.height.toDouble()),
+        viewportSize: tester.getSize(preview),
+      );
+      final capture = find.byKey(captureKey);
+      final boundary = tester.renderObject<RenderRepaintBoundary>(capture);
+      final pixelData = await tester.runAsync(() async {
+        final frame = await boundary.toImage(pixelRatio: 1);
+        try {
+          final pixels = (await frame.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          return (width: frame.width, pixels: pixels);
+        } finally {
+          frame.dispose();
+        }
+      });
+
+      final rect = transform.imageRect.shift(
+        tester.getTopLeft(preview) - tester.getTopLeft(capture),
+      );
+      for (final (point, isImage) in [
+        (rect.center, true),
+        (rect.topCenter + const Offset(0, 2), true),
+        (rect.topCenter - const Offset(0, 2), false),
+        (rect.bottomCenter - const Offset(0, 2), true),
+        (rect.bottomCenter + const Offset(0, 2), false),
+        (rect.centerLeft + const Offset(2, 0), true),
+        (rect.centerLeft - const Offset(2, 0), false),
+        (rect.centerRight - const Offset(2, 0), true),
+        (rect.centerRight + const Offset(2, 0), false),
+      ]) {
+        final data = pixelData!;
+        final offset = (point.dy.floor() * data.width + point.dx.floor()) * 4;
+        final rgb = data.pixels.getUint32(offset) >> 8;
+        if (isImage) {
+          expect(rgb, 0x226455, reason: 'painted image at $point');
+        } else {
+          expect(
+            rgb,
+            isNot(0x226455),
+            reason: 'outside painted image at $point',
+          );
+        }
+      }
+    },
+  );
 
   testWidgets('treats a cancelled pick as a neutral result', (tester) async {
     await tester.pumpWidget(PhotoDrawingApp(photoService: FakePhotoService()));

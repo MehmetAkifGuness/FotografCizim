@@ -4,10 +4,16 @@ import 'dart:ui' as ui;
 import '../data/photo_acquisition_service.dart';
 
 class PhotoPreview {
-  const PhotoPreview._(this.source, this.image);
+  const PhotoPreview._(this.source, this.sourceSize, this.image);
 
   final File source;
+
+  /// Dimensions reported by the encoded descriptor in the oriented pixel space.
+  final ui.Size sourceSize;
   final ui.Image image;
+
+  ui.Size get previewSize =>
+      ui.Size(image.width.toDouble(), image.height.toDouble());
 
   static Future<PhotoPreview> load(File source) async {
     try {
@@ -27,7 +33,14 @@ class PhotoPreview {
           );
           try {
             final frame = await codec.getNextFrame();
-            return PhotoPreview._(source, frame.image);
+            return PhotoPreview._(
+              source,
+              ui.Size(
+                descriptor.width.toDouble(),
+                descriptor.height.toDouble(),
+              ),
+              frame.image,
+            );
           } finally {
             codec.dispose();
           }
