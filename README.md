@@ -1,6 +1,6 @@
 # Fotoğraf Çizim
 
-Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride çizimlerini karşılaştırarak yarışabileceği bir mobil oyun projesidir. İlk sürüm, kameradan veya galeriden alınan fotoğrafta bir bölge seçip ayrıştırmaya odaklanır.
+Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride çizimlerini karşılaştırarak yarışabileceği bir mobil oyun projesidir. İlk sürüm, kamera ve telefon galerisinden fotoğraf almayı, çevrimdışı çizim referansı seçmeyi ve görüntüde bir bölgeyi ayırmayı kapsar.
 
 ## Geliştirme durumu
 
@@ -31,6 +31,19 @@ Cihaz kimliğini `flutter devices` çıktısından alın. Debug APK için `flutt
 flutter analyze
 flutter test
 ```
+
+## Hazır Görseller
+
+Ana ekranda **Hazır Görseller** düğmesiyle V0.1'deki 200 özgün referansı açın. Kategori ve zorluk filtrelerini ad aramasıyla birlikte kullanabilirsiniz. Ayrıntıda **Görseli kullan** seçilen referansı ana önizlemeye aktarır. Alan seçimi, Polygon Mask ve GrabCut isteğe bağlıdır. Geri dönerek çıkarsanız mevcut fotoğraf ve çokgen korunur.
+
+Mobil referanslar ve katalog depoda bulunur. Yeni bir klonda Flutter derlemesi için Python kurulumu gerekmez. Galeri bütünüyle çevrimdışı çalışır ve ek Android izni istemez.
+
+### Yeni referans ekleme
+
+1. Kalıcı ve benzersiz bir kimlik, Türkçe başlık, kategori, çizim zorluğu ve katman çizimini [üretici kaynaklarına](tools/dataset_generator/) ekleyin. [Veri seti üretim kurallarını](datasets/synthetic_v1/README.md) izleyin.
+2. Üretici ortamında depo kökünden `python -B tools/dataset_generator/generate.py` çalıştırın. Ardından `python -B tools/dataset_generator/verify.py` ile yeni manifesti ve kaynak çıktıları doğrulayın. Yeni setin sayıları değişirse üretici doğrulayıcısını, mobil hazırlık betiğini, `ReferenceCatalog` ve ilgili test beklentilerini birlikte güncelleyin. Yeni varlık klasörü açarsanız `pubspec.yaml` kaydını da ekleyin.
+3. `python -B scripts/prepare_reference_gallery.py` ile kataloğu ve mobil WebP kopyalarını üretin. `python -B scripts/prepare_reference_gallery.py --check` ile çıktıları tekrar yazmadan doğrulayın.
+4. Değişen üretici kaynakları ile manifesti ve `assets/reference_gallery/` altındaki mobil çıktıları kaydedin. `flutter test` ve `flutter build apk --debug` çalıştırıp APK'daki referans listesini doğrulayın.
 
 ## Polygon Mask
 

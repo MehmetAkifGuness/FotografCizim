@@ -39,7 +39,7 @@ Her çizim seviyesinden 10 tasarım `held_out` olarak sabitlendi. Bu 40 tasarım
 
 Üretim yerel çizim tarifleri ve kayıtlı seed değerleriyle yapılır. Koleksiyon, üçüncü taraf fotoğraf, karakter veya oyun varlığı içermez. Çizimler bu proje için özgün üretildi. Ayrı bir yeniden dağıtım lisansı belirtilmedi.
 
-Git; kaynak tarifleri, üretici, manifest, başlık dizini ve dört sıkıştırılmış temas sayfasını saklar. Tek tek referanslar, sahneler ve maskeler yerel olarak yeniden üretilir. Veri seti Flutter varlık listesine dahil edilmez.
+Git; kaynak tarifleri, üretici, manifest, başlık dizini ve dört sıkıştırılmış temas sayfasını saklar. Kaynak referanslar, sahneler ve maskeler yerel olarak yeniden üretilir. V0.1 galerisi 200 referansın doğrulanmış WebP kopyalarını ayrı mobil varlık dizininde paketler. Veri setinin sahneleri, maskeleri ve temas sayfaları APK dışında kalır. [Mobil galeri hazırlığı](../../README.md#yeni-referans-ekleme).
 
 ## Sıkıştırma karşılaştırması
 

@@ -8,7 +8,7 @@ V0.1 kabulünde ayrı debug uygulaması, izole `Pixel_6` üzerinde sentetik bir 
 
 `PhotoAcquisitionService`, üç işlemi arayüzden ayırır: kamera, galeriden tekli seçim ve Android'de kayıp sonuç kurtarma. `ImagePickerPhotoService` gerçek platform işlemlerini yürütür. Ekran açılırken kurtarma denenir ve kurtarılan dosya normal seçimle aynı önizleme doğrulamasından geçer.
 
-Önizleme, kaynak dosyadan Flutter kod çözücüsüyle üretilir. Uzun kenar en fazla 1600 piksele indirilir, kaynak dosya değiştirilmez ve en-boy oranı korunur. Geçersiz dosya veya iptal mevcut önizlemeyi kaldırmaz. Ekranda tutulan önizleme değiştirilirken serbest bırakılır. Kamera dosyası geçici önbellekte kalabilir. Kaldırma işlemi yalnızca ekran seçimini temizler.
+Önizleme, Flutter kod çözücüsünde `FilePhotoSource` için dosya tamponundan ve `AssetPhotoSource` için Flutter `AssetBundle` tamponundan üretilir. Uzun kenar en fazla 1600 piksele indirilir, kaynak dosya değiştirilmez ve en-boy oranı korunur. Geçersiz dosya veya iptal mevcut önizlemeyi kaldırmaz. Ekranda tutulan önizleme değiştirilirken serbest bırakılır. Kamera dosyası geçici önbellekte kalabilir. Kaldırma işlemi yalnızca ekran seçimini temizler.
 
 `PhotoPreview.sourceSize`, Flutter `ImageDescriptor` tarafından bildirilen yönü düzeltilmiş kaynak boyutudur. Boyut bilgisi için kaynak çözünürlüğünde ek bir kare çözülmez. `previewSize`, ekranda kullanılacak `ui.Image` nesnesinin gerçek, yuvarlanmış boyutudur. Flutter test motorunda sentetik JPEG'lerle sekiz EXIF yönü ve etiketsiz görüntü; kaynak boyutu, önizleme boyutu ve köşe renkleri açısından doğrulandı. Kod çözücü yönü ve aynalamayı uygular, uygulama ikinci bir yön dönüşümü yapmaz. Kaynak dosyaya yazılmaz, özgün EXIF etiketi dosyada kalır.
 
@@ -17,6 +17,7 @@ V0.1 kabulünde ayrı debug uygulaması, izole `Pixel_6` üzerinde sentetik bir 
 | Sorumluluk | Planlanan sınır |
 | --- | --- |
 | Fotoğraf alma | Kamera ve galeri erişimini platforma uyarlayan katman. İptal, izin reddi ve okunamayan dosya ayrıştırılır. |
+| Hazır Görseller | Paket içindeki referansların kataloğunu, birleşik filtreleri ve seçilen varlığın ortak fotoğraf önizlemesine aktarılmasını yönetir. |
 | Bölge seçme ve önizleme | Düzenleyici, onaylanabilir serbest seçimi gösterir. Ayrı bir ekran, seçimin dışı şeffaf olan Polygon Mask sonucunu gösterir. |
 | Koordinat dönüşümü ve maske | Görüntü işleme mantığı ekran dönüşümünden kaynak koordinatlarını hesaplar, seçimi doğrular ve maskeyi oluşturur. |
 | Nesne ayrıştırma | Polygon Mask kaynak seçimini korur. GrabCut Android OpenCV ile aynı seçim içindeki ön planı iyileştirmeyi dener. İkisi de kaynak boyutlu maske ve şeffaf önizleme üretir. |
@@ -30,7 +31,17 @@ Akış fotoğraf seçimiyle başlar. Seçim, yönü düzeltilmiş kaynak koordin
 
 `tools/dataset_generator/` kataloğu ve yerelde işlenen vektör katmanları, çizim referansı için sade zeminli bir WebP ve segmentasyon testi için aynı hedefi içeren kayıpsız bir WebP üretir. Yüksek çözünürlüklü hedef katmanı kaynak tuvaline Lanczos ile yerleştirilir. Son alfa değeri 128 ve üzerindeyse maske pikseli 255, öbür durumlarda 0 olur. Arka plan ve zemine düşen gölge ayrı katmanlarda bileştirilir. Kaynak boyutlu maske bu bileştirmeden önce hesaplanır.
 
-Manifest çizim karmaşıklığı ile sahne kaynaklı segmentasyon zorluğunu ayrı saklar. Çizim seviyesi kontur ve parça yoğunluğunu, segmentasyon seviyesi arka plan rengi ve doku profilini gösterir. Her çizim seviyesindeki 10 ayrılmış tasarım, parametre ayarlaması dışındaki değerlendirmeler için işaretlenir. Referanslar, sahneler ve maskeler uygulamanın varlık listesine eklenmez. [Üretim, metadata ve maske sözleşmesi](../datasets/synthetic_v1/README.md).
+Manifest çizim karmaşıklığı ile sahne kaynaklı segmentasyon zorluğunu ayrı saklar. Çizim seviyesi kontur ve parça yoğunluğunu, segmentasyon seviyesi arka plan rengi ve doku profilini gösterir. Her çizim seviyesindeki 10 ayrılmış tasarım, parametre ayarlaması dışındaki değerlendirmeler için işaretlenir. Mobil galeri için yalnız `references/` altındaki WebP dosyalarının bayt eşdeğeri kopyaları ve küçük bir katalog paketlenir. Veri setinin kaynak klasörleri, segmentasyon sahneleri, maskeler ve temas sayfaları uygulamanın varlık listesinin dışındadır. [Üretim, metadata ve maske sözleşmesi](../datasets/synthetic_v1/README.md).
+
+## Hazır görsel galerisi
+
+`ReferenceCatalog`, paket içindeki `catalog.json` dosyasını yedi alandan okur (`id`, `titleTr`, `category`, `difficulty`, `width`, `height`, `assetPath`). Kategori ve zorluk enum değerleridir. Yüklemede kimlikler, alanlar, doğru klasör, boyutlar ve `AssetManifest` üyeliği denetlenir. V1 kataloğunda 200 özgün kimlik ve seviye başına 50 kayıt bulunur. Arama, Türkçe noktalı ve noktasız i ile aksanlı harfleri arama için eşitler. Kategori, seviye ve ad koşulları birlikte uygulanır.
+
+`ReferenceGalleryScreen`, açıldığında yalnız katalog verisini okur. İki sütunlu `SliverGrid` kartları ihtiyaç üzerine oluşturur. Küçük görsel genişliği kutunun boyutuna ve piksel yoğunluğuna göre hesaplanır ve en fazla 512 pikseldir. `BoxFit.contain` görselleri kırpılmadan gösterir. `ReferencePreviewScreen` yalnız açılan kaydı ortak 1600 piksel kuralıyla çözer ve kaynak piksel boyutunu katalogla karşılaştırır.
+
+Önizleme varlık tamponunu geçici dosya açmadan okur. Kullanıcı onayında `ui.Image.clone()` ile ayrı bir görüntü tutamacı döner. Ayrıntı kapanırken kendi tutamacını bırakır ve ana ekran önceki görüntüyü serbest bırakıp alan seçimini sıfırlar. İptal halinde fotoğraf ve alan seçimi korunur. Yeni referansı alan seçimi olmadan kullanmak mümkündür. Aynı kaynak boyutu sözleşmesi, varlıkla yapılacak Polygon Mask ve GrabCut işlemlerinde de geçerlidir.
+
+[Yeni referans ekleme ve doğrulama](../README.md#yeni-referans-ekleme).
 
 ## Koordinatlar ve maske
 

@@ -60,6 +60,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/reference_gallery/catalog.json
+    - assets/reference_gallery/easy/
+    - assets/reference_gallery/medium/
+    - assets/reference_gallery/hard/
+    - assets/reference_gallery/expert/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

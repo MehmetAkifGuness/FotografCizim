@@ -1,0 +1,1802 @@
+[
+  {
+    "id": "cat",
+    "titleTr": "Uyuyan kedi",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/cat.webp"
+  },
+  {
+    "id": "whale",
+    "titleTr": "Balina",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/whale.webp"
+  },
+  {
+    "id": "penguin",
+    "titleTr": "Penguen",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/penguin.webp"
+  },
+  {
+    "id": "robin",
+    "titleTr": "Kızılgerdan",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/robin.webp"
+  },
+  {
+    "id": "turtle",
+    "titleTr": "Kaplumbağa",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/turtle.webp"
+  },
+  {
+    "id": "snail",
+    "titleTr": "Salyangoz",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/snail.webp"
+  },
+  {
+    "id": "butterfly",
+    "titleTr": "Kelebek",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/butterfly.webp"
+  },
+  {
+    "id": "octopus",
+    "titleTr": "Ahtapot",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/octopus.webp"
+  },
+  {
+    "id": "hare",
+    "titleTr": "Tavşan",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/hare.webp"
+  },
+  {
+    "id": "fox",
+    "titleTr": "Tilki",
+    "category": "animals",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/fox.webp"
+  },
+  {
+    "id": "palm",
+    "titleTr": "Palmiye",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/palm.webp"
+  },
+  {
+    "id": "cactus",
+    "titleTr": "Çöl kaktüsü",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/cactus.webp"
+  },
+  {
+    "id": "daisy",
+    "titleTr": "Papatya",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/daisy.webp"
+  },
+  {
+    "id": "tulip",
+    "titleTr": "Lale",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/tulip.webp"
+  },
+  {
+    "id": "monstera",
+    "titleTr": "Devetabanı yaprağı",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/monstera.webp"
+  },
+  {
+    "id": "acorn",
+    "titleTr": "Meşe palamudu",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/acorn.webp"
+  },
+  {
+    "id": "fir",
+    "titleTr": "Köknar",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/fir.webp"
+  },
+  {
+    "id": "fern",
+    "titleTr": "Eğrelti filizi",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/fern.webp"
+  },
+  {
+    "id": "bamboo",
+    "titleTr": "Bambu",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/bamboo.webp"
+  },
+  {
+    "id": "clover",
+    "titleTr": "Yonca",
+    "category": "botany",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/clover.webp"
+  },
+  {
+    "id": "apple",
+    "titleTr": "Elma",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/apple.webp"
+  },
+  {
+    "id": "banana",
+    "titleTr": "Muz",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/banana.webp"
+  },
+  {
+    "id": "cherries",
+    "titleTr": "Kiraz",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/cherries.webp"
+  },
+  {
+    "id": "pear",
+    "titleTr": "Armut",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/pear.webp"
+  },
+  {
+    "id": "bread",
+    "titleTr": "Ekmek somunu",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/bread.webp"
+  },
+  {
+    "id": "egg",
+    "titleTr": "Sahanda yumurta",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/egg.webp"
+  },
+  {
+    "id": "pop",
+    "titleTr": "Meyveli buz",
+    "category": "food",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/pop.webp"
+  },
+  {
+    "id": "mug",
+    "titleTr": "Kupa",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/mug.webp"
+  },
+  {
+    "id": "key",
+    "titleTr": "Anahtar",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/key.webp"
+  },
+  {
+    "id": "umbrella",
+    "titleTr": "Şemsiye",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/umbrella.webp"
+  },
+  {
+    "id": "lantern",
+    "titleTr": "Kamp feneri",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/lantern.webp"
+  },
+  {
+    "id": "pencil",
+    "titleTr": "Kurşun kalem",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/pencil.webp"
+  },
+  {
+    "id": "headphones",
+    "titleTr": "Kulaklık",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/headphones.webp"
+  },
+  {
+    "id": "alarm",
+    "titleTr": "Çalar saat",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/alarm.webp"
+  },
+  {
+    "id": "watering_can",
+    "titleTr": "Sulama kabı",
+    "category": "objects",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/watering_can.webp"
+  },
+  {
+    "id": "sailboat",
+    "titleTr": "Yelkenli",
+    "category": "vehicles",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/sailboat.webp"
+  },
+  {
+    "id": "bus",
+    "titleTr": "Otobüs",
+    "category": "vehicles",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/bus.webp"
+  },
+  {
+    "id": "bicycle",
+    "titleTr": "Bisiklet",
+    "category": "vehicles",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/bicycle.webp"
+  },
+  {
+    "id": "balloon",
+    "titleTr": "Sıcak hava balonu",
+    "category": "vehicles",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/balloon.webp"
+  },
+  {
+    "id": "scooter",
+    "titleTr": "Ayaklı scooter",
+    "category": "vehicles",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/scooter.webp"
+  },
+  {
+    "id": "lighthouse",
+    "titleTr": "Deniz feneri",
+    "category": "buildings",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/lighthouse.webp"
+  },
+  {
+    "id": "chalet",
+    "titleTr": "Dağ evi",
+    "category": "buildings",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/chalet.webp"
+  },
+  {
+    "id": "windmill",
+    "titleTr": "Yel değirmeni",
+    "category": "buildings",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/windmill.webp"
+  },
+  {
+    "id": "stone_bridge",
+    "titleTr": "Taş köprü",
+    "category": "buildings",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/stone_bridge.webp"
+  },
+  {
+    "id": "yurt",
+    "titleTr": "Yurt çadırı",
+    "category": "buildings",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/yurt.webp"
+  },
+  {
+    "id": "moon",
+    "titleTr": "Hilal ve gece bulutu",
+    "category": "worlds",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/moon.webp"
+  },
+  {
+    "id": "volcano",
+    "titleTr": "Yanardağ",
+    "category": "worlds",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/volcano.webp"
+  },
+  {
+    "id": "iceberg",
+    "titleTr": "Buzdağı",
+    "category": "worlds",
+    "difficulty": "easy",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/iceberg.webp"
+  },
+  {
+    "id": "dunes",
+    "titleTr": "Çöl kumulları",
+    "category": "worlds",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/easy/dunes.webp"
+  },
+  {
+    "id": "cairn",
+    "titleTr": "Taş kulesi",
+    "category": "worlds",
+    "difficulty": "easy",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/easy/cairn.webp"
+  },
+  {
+    "id": "flamingo",
+    "titleTr": "Flamingo",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/flamingo.webp"
+  },
+  {
+    "id": "owl",
+    "titleTr": "Baykuş",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/owl.webp"
+  },
+  {
+    "id": "koi",
+    "titleTr": "Koi balığı",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/koi.webp"
+  },
+  {
+    "id": "chameleon",
+    "titleTr": "Bukalemun",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/chameleon.webp"
+  },
+  {
+    "id": "beaver",
+    "titleTr": "Kunduz",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/beaver.webp"
+  },
+  {
+    "id": "jellyfish",
+    "titleTr": "Denizanası",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/jellyfish.webp"
+  },
+  {
+    "id": "woodpecker",
+    "titleTr": "Ağaçkakan",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/woodpecker.webp"
+  },
+  {
+    "id": "crab",
+    "titleTr": "Yengeç",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/crab.webp"
+  },
+  {
+    "id": "koala",
+    "titleTr": "Koala",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/koala.webp"
+  },
+  {
+    "id": "alpaca",
+    "titleTr": "Alpaka",
+    "category": "animals",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/alpaca.webp"
+  },
+  {
+    "id": "sunflower",
+    "titleTr": "Ayçiçeği",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/sunflower.webp"
+  },
+  {
+    "id": "water_lily",
+    "titleTr": "Nilüfer",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/water_lily.webp"
+  },
+  {
+    "id": "lavender",
+    "titleTr": "Lavanta",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/lavender.webp"
+  },
+  {
+    "id": "aloe",
+    "titleTr": "Aloe vera",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/aloe.webp"
+  },
+  {
+    "id": "olive",
+    "titleTr": "Zeytin dalı",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/olive.webp"
+  },
+  {
+    "id": "pitcher_plant",
+    "titleTr": "İbrik otu",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/pitcher_plant.webp"
+  },
+  {
+    "id": "poppy",
+    "titleTr": "Gelincik",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/poppy.webp"
+  },
+  {
+    "id": "hydrangea",
+    "titleTr": "Ortanca",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/hydrangea.webp"
+  },
+  {
+    "id": "ginkgo",
+    "titleTr": "Mabet ağacı yaprağı",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/ginkgo.webp"
+  },
+  {
+    "id": "iris",
+    "titleTr": "Süsen",
+    "category": "botany",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/iris.webp"
+  },
+  {
+    "id": "pineapple",
+    "titleTr": "Ananas",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/pineapple.webp"
+  },
+  {
+    "id": "strawberry",
+    "titleTr": "Çilek",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/strawberry.webp"
+  },
+  {
+    "id": "croissant",
+    "titleTr": "Kruvasan",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/croissant.webp"
+  },
+  {
+    "id": "sushi",
+    "titleTr": "Suşi rulosu",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/sushi.webp"
+  },
+  {
+    "id": "pepper",
+    "titleTr": "Dolmalık biber",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/pepper.webp"
+  },
+  {
+    "id": "cupcake",
+    "titleTr": "Kremalı kek",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/cupcake.webp"
+  },
+  {
+    "id": "kiwi",
+    "titleTr": "Kivi dilimi",
+    "category": "food",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/kiwi.webp"
+  },
+  {
+    "id": "scissors",
+    "titleTr": "Makas",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/scissors.webp"
+  },
+  {
+    "id": "spectacles",
+    "titleTr": "Gözlük",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/spectacles.webp"
+  },
+  {
+    "id": "backpack",
+    "titleTr": "Sırt çantası",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/backpack.webp"
+  },
+  {
+    "id": "fan",
+    "titleTr": "Masa vantilatörü",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/fan.webp"
+  },
+  {
+    "id": "stamp",
+    "titleTr": "Damga",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/stamp.webp"
+  },
+  {
+    "id": "sneaker",
+    "titleTr": "Spor ayakkabı",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/sneaker.webp"
+  },
+  {
+    "id": "desk_lamp",
+    "titleTr": "Masa lambası",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/desk_lamp.webp"
+  },
+  {
+    "id": "hourglass",
+    "titleTr": "Kum saati",
+    "category": "objects",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/hourglass.webp"
+  },
+  {
+    "id": "locomotive",
+    "titleTr": "Buharlı lokomotif",
+    "category": "vehicles",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/locomotive.webp"
+  },
+  {
+    "id": "tugboat",
+    "titleTr": "Römorkör",
+    "category": "vehicles",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/tugboat.webp"
+  },
+  {
+    "id": "helicopter",
+    "titleTr": "Helikopter",
+    "category": "vehicles",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/helicopter.webp"
+  },
+  {
+    "id": "camper",
+    "titleTr": "Karavan",
+    "category": "vehicles",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/camper.webp"
+  },
+  {
+    "id": "tractor",
+    "titleTr": "Traktör",
+    "category": "vehicles",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/tractor.webp"
+  },
+  {
+    "id": "greenhouse",
+    "titleTr": "Sera",
+    "category": "buildings",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/greenhouse.webp"
+  },
+  {
+    "id": "rail_station",
+    "titleTr": "Tren istasyonu",
+    "category": "buildings",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/rail_station.webp"
+  },
+  {
+    "id": "pagoda",
+    "titleTr": "Pagoda",
+    "category": "buildings",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/pagoda.webp"
+  },
+  {
+    "id": "watchtower",
+    "titleTr": "Yangın gözetleme kulesi",
+    "category": "buildings",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/watchtower.webp"
+  },
+  {
+    "id": "fountain",
+    "titleTr": "Çeşme",
+    "category": "buildings",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/fountain.webp"
+  },
+  {
+    "id": "waterfall",
+    "titleTr": "Şelale",
+    "category": "worlds",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/waterfall.webp"
+  },
+  {
+    "id": "crystals",
+    "titleTr": "Kristal kümesi",
+    "category": "worlds",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/crystals.webp"
+  },
+  {
+    "id": "tidepool",
+    "titleTr": "Gelgit havuzu",
+    "category": "worlds",
+    "difficulty": "medium",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/tidepool.webp"
+  },
+  {
+    "id": "floating_island",
+    "titleTr": "Uçan ada",
+    "category": "worlds",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/medium/floating_island.webp"
+  },
+  {
+    "id": "ravine",
+    "titleTr": "Sonbahar vadisi",
+    "category": "worlds",
+    "difficulty": "medium",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/medium/ravine.webp"
+  },
+  {
+    "id": "seahorse",
+    "titleTr": "Denizatı",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/seahorse.webp"
+  },
+  {
+    "id": "stag",
+    "titleTr": "Boynuzlu geyik",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/stag.webp"
+  },
+  {
+    "id": "swan",
+    "titleTr": "Kuğu",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/swan.webp"
+  },
+  {
+    "id": "heron",
+    "titleTr": "Balıkçıl",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/heron.webp"
+  },
+  {
+    "id": "tiger",
+    "titleTr": "Kaplan",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/tiger.webp"
+  },
+  {
+    "id": "toucan",
+    "titleTr": "Tukan",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/toucan.webp"
+  },
+  {
+    "id": "axolotl",
+    "titleTr": "Aksolotl",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/axolotl.webp"
+  },
+  {
+    "id": "armadillo",
+    "titleTr": "Armadillo",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/armadillo.webp"
+  },
+  {
+    "id": "ray",
+    "titleTr": "Vatoz",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/ray.webp"
+  },
+  {
+    "id": "peacock",
+    "titleTr": "Tavus kuşu",
+    "category": "animals",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/peacock.webp"
+  },
+  {
+    "id": "protea",
+    "titleTr": "Protea",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/protea.webp"
+  },
+  {
+    "id": "artichoke",
+    "titleTr": "Enginar tomurcuğu",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/artichoke.webp"
+  },
+  {
+    "id": "snapdragon",
+    "titleTr": "Aslanağzı",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/snapdragon.webp"
+  },
+  {
+    "id": "rosemary",
+    "titleTr": "Biberiye",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/rosemary.webp"
+  },
+  {
+    "id": "hellebore",
+    "titleTr": "Karaca otu",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/hellebore.webp"
+  },
+  {
+    "id": "orchid",
+    "titleTr": "Orkide",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/orchid.webp"
+  },
+  {
+    "id": "passionflower",
+    "titleTr": "Çarkıfelek çiçeği",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/passionflower.webp"
+  },
+  {
+    "id": "bonsai",
+    "titleTr": "Bonsai",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/bonsai.webp"
+  },
+  {
+    "id": "wisteria",
+    "titleTr": "Mor salkım",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/wisteria.webp"
+  },
+  {
+    "id": "cedar_cone",
+    "titleTr": "Sedir kozalağı",
+    "category": "botany",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/cedar_cone.webp"
+  },
+  {
+    "id": "ramen",
+    "titleTr": "Ramen kâsesi",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/ramen.webp"
+  },
+  {
+    "id": "pomegranate",
+    "titleTr": "Açılmış nar",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/pomegranate.webp"
+  },
+  {
+    "id": "pancakes",
+    "titleTr": "Pankek kulesi",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/pancakes.webp"
+  },
+  {
+    "id": "taco",
+    "titleTr": "Tako",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/taco.webp"
+  },
+  {
+    "id": "fish_sandwich",
+    "titleTr": "Balık sandviç",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/fish_sandwich.webp"
+  },
+  {
+    "id": "dragonfruit",
+    "titleTr": "Ejder meyvesi",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/dragonfruit.webp"
+  },
+  {
+    "id": "waffle",
+    "titleTr": "Meyveli waffle",
+    "category": "food",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/waffle.webp"
+  },
+  {
+    "id": "sewing_machine",
+    "titleTr": "Dikiş makinesi",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/sewing_machine.webp"
+  },
+  {
+    "id": "camera",
+    "titleTr": "Filmli fotoğraf makinesi",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/camera.webp"
+  },
+  {
+    "id": "typewriter",
+    "titleTr": "Daktilo",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/typewriter.webp"
+  },
+  {
+    "id": "grinder",
+    "titleTr": "Kahve öğütücü",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/grinder.webp"
+  },
+  {
+    "id": "binoculars",
+    "titleTr": "Dürbün",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/binoculars.webp"
+  },
+  {
+    "id": "compass",
+    "titleTr": "Pusula",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/compass.webp"
+  },
+  {
+    "id": "accordion",
+    "titleTr": "Akordeon",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/accordion.webp"
+  },
+  {
+    "id": "violin",
+    "titleTr": "Keman",
+    "category": "objects",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/violin.webp"
+  },
+  {
+    "id": "forklift",
+    "titleTr": "Forklift",
+    "category": "vehicles",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/forklift.webp"
+  },
+  {
+    "id": "excavator",
+    "titleTr": "Ekskavatör",
+    "category": "vehicles",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/excavator.webp"
+  },
+  {
+    "id": "monoplane",
+    "titleTr": "Tek kanatlı uçak",
+    "category": "vehicles",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/monoplane.webp"
+  },
+  {
+    "id": "icebreaker",
+    "titleTr": "Buzkıran",
+    "category": "vehicles",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/icebreaker.webp"
+  },
+  {
+    "id": "gondola",
+    "titleTr": "Teleferik kabini",
+    "category": "vehicles",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/gondola.webp"
+  },
+  {
+    "id": "observatory",
+    "titleTr": "Gözlemevi",
+    "category": "buildings",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/observatory.webp"
+  },
+  {
+    "id": "canal_house",
+    "titleTr": "Kanal evi",
+    "category": "buildings",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/canal_house.webp"
+  },
+  {
+    "id": "market",
+    "titleTr": "Kapalı pazar",
+    "category": "buildings",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/market.webp"
+  },
+  {
+    "id": "library",
+    "titleTr": "Kütüphane cephesi",
+    "category": "buildings",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/library.webp"
+  },
+  {
+    "id": "dam",
+    "titleTr": "Baraj",
+    "category": "buildings",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/dam.webp"
+  },
+  {
+    "id": "basalt_coast",
+    "titleTr": "Bazalt kıyısı",
+    "category": "worlds",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/basalt_coast.webp"
+  },
+  {
+    "id": "glacier_cave",
+    "titleTr": "Buzul mağarası",
+    "category": "worlds",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/glacier_cave.webp"
+  },
+  {
+    "id": "aurora",
+    "titleTr": "Kutup ışıkları sırtı",
+    "category": "worlds",
+    "difficulty": "hard",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/aurora.webp"
+  },
+  {
+    "id": "coral_arch",
+    "titleTr": "Mercan kemeri",
+    "category": "worlds",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/hard/coral_arch.webp"
+  },
+  {
+    "id": "giant_mushroom",
+    "titleTr": "Dev mantar korusu",
+    "category": "worlds",
+    "difficulty": "hard",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/hard/giant_mushroom.webp"
+  },
+  {
+    "id": "dragonfly",
+    "titleTr": "Yusufçuk",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/dragonfly.webp"
+  },
+  {
+    "id": "bison",
+    "titleTr": "Bizon",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/bison.webp"
+  },
+  {
+    "id": "lynx",
+    "titleTr": "Vaşak",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/lynx.webp"
+  },
+  {
+    "id": "nautilus",
+    "titleTr": "Notilus",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/nautilus.webp"
+  },
+  {
+    "id": "sunfish",
+    "titleTr": "Ay balığı",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/sunfish.webp"
+  },
+  {
+    "id": "mantis",
+    "titleTr": "Peygamberdevesi",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/mantis.webp"
+  },
+  {
+    "id": "hoopoe",
+    "titleTr": "İbibik",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/hoopoe.webp"
+  },
+  {
+    "id": "lobster",
+    "titleTr": "Istakoz",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/lobster.webp"
+  },
+  {
+    "id": "scorpion",
+    "titleTr": "Akrep",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/scorpion.webp"
+  },
+  {
+    "id": "red_panda",
+    "titleTr": "Kızıl panda",
+    "category": "animals",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/red_panda.webp"
+  },
+  {
+    "id": "fuchsia",
+    "titleTr": "Küpe çiçeği",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/fuchsia.webp"
+  },
+  {
+    "id": "chrysanthemum",
+    "titleTr": "Kasımpatı",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/chrysanthemum.webp"
+  },
+  {
+    "id": "agave",
+    "titleTr": "Agave çiçek sapı",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/agave.webp"
+  },
+  {
+    "id": "bird_of_paradise",
+    "titleTr": "Cennet kuşu çiçeği",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/bird_of_paradise.webp"
+  },
+  {
+    "id": "peony",
+    "titleTr": "Şakayık",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/peony.webp"
+  },
+  {
+    "id": "rose",
+    "titleTr": "Gül çalısı",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/rose.webp"
+  },
+  {
+    "id": "milkweed",
+    "titleTr": "İpek otu",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/milkweed.webp"
+  },
+  {
+    "id": "lupine",
+    "titleTr": "Acı bakla",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/lupine.webp"
+  },
+  {
+    "id": "cattails",
+    "titleTr": "Sazlık",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/cattails.webp"
+  },
+  {
+    "id": "anthurium",
+    "titleTr": "Antoryum",
+    "category": "botany",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/anthurium.webp"
+  },
+  {
+    "id": "pizza",
+    "titleTr": "Fırın pizzası",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/pizza.webp"
+  },
+  {
+    "id": "bento",
+    "titleTr": "Bento kutusu",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/bento.webp"
+  },
+  {
+    "id": "fondue",
+    "titleTr": "Fondü",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/fondue.webp"
+  },
+  {
+    "id": "profiteroles",
+    "titleTr": "Profiterol",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/profiteroles.webp"
+  },
+  {
+    "id": "mezze",
+    "titleTr": "Meze tabağı",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/mezze.webp"
+  },
+  {
+    "id": "berry_pie",
+    "titleTr": "Kafes hamurlu turta",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/berry_pie.webp"
+  },
+  {
+    "id": "oysters",
+    "titleTr": "İstiridye tabağı",
+    "category": "food",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/oysters.webp"
+  },
+  {
+    "id": "watch",
+    "titleTr": "Mekanik kol saati",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/watch.webp"
+  },
+  {
+    "id": "microscope",
+    "titleTr": "Mikroskop",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/microscope.webp"
+  },
+  {
+    "id": "press",
+    "titleTr": "Baskı presi",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/press.webp"
+  },
+  {
+    "id": "telescope",
+    "titleTr": "Teleskop",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/telescope.webp"
+  },
+  {
+    "id": "inkstand",
+    "titleTr": "Mürekkep hokkası",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/inkstand.webp"
+  },
+  {
+    "id": "gramophone",
+    "titleTr": "Gramofon",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/gramophone.webp"
+  },
+  {
+    "id": "radio",
+    "titleTr": "Kısa dalga radyo",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/radio.webp"
+  },
+  {
+    "id": "drafting",
+    "titleTr": "Teknik çizim takımı",
+    "category": "objects",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/drafting.webp"
+  },
+  {
+    "id": "fire_engine",
+    "titleTr": "İtfaiye aracı",
+    "category": "vehicles",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/fire_engine.webp"
+  },
+  {
+    "id": "seaplane",
+    "titleTr": "Deniz uçağı",
+    "category": "vehicles",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/seaplane.webp"
+  },
+  {
+    "id": "rover",
+    "titleTr": "Ay keşif aracı",
+    "category": "vehicles",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/rover.webp"
+  },
+  {
+    "id": "submersible",
+    "titleTr": "Kurtarma denizaltısı",
+    "category": "vehicles",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/submersible.webp"
+  },
+  {
+    "id": "paddleboat",
+    "titleTr": "Çarklı vapur",
+    "category": "vehicles",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/paddleboat.webp"
+  },
+  {
+    "id": "citadel",
+    "titleTr": "Tepe hisarı",
+    "category": "buildings",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/citadel.webp"
+  },
+  {
+    "id": "skywalk",
+    "titleTr": "Asma yürüyüş yolu",
+    "category": "buildings",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/skywalk.webp"
+  },
+  {
+    "id": "opera",
+    "titleTr": "Opera pavyonu",
+    "category": "buildings",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/opera.webp"
+  },
+  {
+    "id": "aqueduct",
+    "titleTr": "Su kemeri",
+    "category": "buildings",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/aqueduct.webp"
+  },
+  {
+    "id": "caravanserai",
+    "titleTr": "Kervansaray avlusu",
+    "category": "buildings",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/caravanserai.webp"
+  },
+  {
+    "id": "lunar_garden",
+    "titleTr": "Ay bahçesi",
+    "category": "worlds",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/lunar_garden.webp"
+  },
+  {
+    "id": "ruined_portal",
+    "titleTr": "Yıkık geçit",
+    "category": "worlds",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/ruined_portal.webp"
+  },
+  {
+    "id": "sea_storm",
+    "titleTr": "Deniz fırtınası",
+    "category": "worlds",
+    "difficulty": "expert",
+    "width": 864,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/sea_storm.webp"
+  },
+  {
+    "id": "wind_dragon",
+    "titleTr": "Rüzgâr ejderi",
+    "category": "worlds",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 1024,
+    "assetPath": "assets/reference_gallery/expert/wind_dragon.webp"
+  },
+  {
+    "id": "inverted_forest",
+    "titleTr": "Tersine orman",
+    "category": "worlds",
+    "difficulty": "expert",
+    "width": 1024,
+    "height": 864,
+    "assetPath": "assets/reference_gallery/expert/inverted_forest.webp"
+  }
+]

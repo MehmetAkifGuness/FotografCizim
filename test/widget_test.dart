@@ -236,7 +236,11 @@ void main() {
 
         expect(find.text(message), findsOneWidget);
         expect(
-          tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Fotoğraf Çek'),
+              )
+              .onPressed,
           isNotNull,
         );
       },
@@ -278,7 +282,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final startCamera = tester
-          .widget<FilledButton>(find.byType(FilledButton))
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Fotoğraf Çek'),
+          )
           .onPressed!;
       final startGallery = tester
           .widget<OutlinedButton>(find.byType(OutlinedButton))
@@ -329,7 +335,11 @@ void main() {
         findsOneWidget,
       );
       expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Fotoğraf Çek'),
+            )
+            .onPressed,
         isNotNull,
       );
     },

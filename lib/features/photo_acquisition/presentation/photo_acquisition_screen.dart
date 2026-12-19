@@ -9,6 +9,7 @@ import '../../image_segmentation/logic/grab_cut_processor.dart';
 import '../../image_segmentation/logic/polygon_mask_processor.dart';
 import '../../image_segmentation/logic/segmentation_result.dart';
 import '../../image_segmentation/presentation/polygon_mask_screen.dart';
+import '../../reference_gallery/presentation/reference_gallery_screen.dart';
 import '../data/photo_acquisition_service.dart';
 import 'photo_preview.dart';
 
@@ -70,18 +71,38 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
         return;
       }
 
-      final previous = _preview;
-      setState(() {
-        _preview = preview;
-        _selection = null;
-      });
-      previous?.dispose();
+      _replacePreview(preview);
     } on PhotoAcquisitionFailure catch (failure) {
       _showFailure(failure, recovering: recovering);
     } catch (_) {
       _showFailure(PhotoAcquisitionFailure.unexpected, recovering: recovering);
     } finally {
       if (mounted) setState(() => _pendingMessage = null);
+    }
+  }
+
+  void _replacePreview(PhotoPreview preview) {
+    final previous = _preview;
+    setState(() {
+      _preview = preview;
+      _selection = null;
+      _feedback = null;
+    });
+    previous?.dispose();
+  }
+
+  Future<void> _openReferenceGallery() async {
+    if (_isBusy) return;
+    final preview = await _pushTool(
+      MaterialPageRoute<PhotoPreview>(
+        builder: (_) => const ReferenceGalleryScreen(),
+      ),
+    );
+    if (preview == null) return;
+    if (mounted) {
+      _replacePreview(preview);
+    } else {
+      preview.dispose();
     }
   }
 
@@ -139,16 +160,23 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
     final preview = _preview;
     if (preview == null || _isBusy) return null;
 
-    final navigator = Navigator.of(context);
     final toolPreview = preview.clone();
-    final route = MaterialPageRoute<T>(builder: (_) => screen(toolPreview));
+    try {
+      return await _pushTool(
+        MaterialPageRoute<T>(builder: (_) => screen(toolPreview)),
+      );
+    } finally {
+      toolPreview.dispose();
+    }
+  }
+
+  Future<T?> _pushTool<T>(MaterialPageRoute<T> route) async {
     setState(() => _photoToolOpen = true);
     try {
-      final result = await navigator.push(route);
+      final result = await Navigator.of(context).push(route);
       await route.completed;
       return result;
     } finally {
-      toolPreview.dispose();
       if (mounted) setState(() => _photoToolOpen = false);
     }
   }
@@ -275,6 +303,12 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
                         icon: const Icon(Icons.close),
                         label: const Text('Fotoğrafı kaldır'),
                       ),
+                    const SizedBox(height: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: _isBusy ? null : _openReferenceGallery,
+                      icon: const Icon(Icons.collections_bookmark_outlined),
+                      label: const Text('Hazır Görseller'),
+                    ),
                   ],
                 ),
               ),

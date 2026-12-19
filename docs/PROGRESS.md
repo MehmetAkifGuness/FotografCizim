@@ -26,16 +26,25 @@
 
 ## Mevcut görev
 
-V0.1 kabulünde fotoğraf alma, alan seçimi, Polygon Mask, GrabCut ve manuel düzeltme mevcut davranışlarıyla değerlendiriliyor. GrabCut çalışma ayarı 768 piksel ve 3 iterasyon. [Fiziksel kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
+V0.1 kabulü, fotoğraf alma, çevrimdışı hazır görsel galerisi, alan seçimi, Polygon Mask, GrabCut ve manuel düzeltmeyi kapsar. GrabCut çalışma ayarı 768 piksel ve 3 iterasyon. [Fiziksel kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
 
 ## Sentetik V1 veri seti
 
 200 tasarım yedi kategori ve dört çizim seviyesi için kataloglandı. Her tasarımın sade çizim referansı, segmentasyon sahnesi ve kaynak katmanlarından türetilen ikili maskesi var. Pilot üretimde her seviyeden beş çizim ve tam üretimde dört temas sayfası incelendi. İtfaiye aracının merdiven bağlantıları ve ahtapotun kol ayrımları netleştirildi. Ayrılmış değerlendirme grubu her seviyeden 10 tasarım içeriyor. Yerel görsel çıktılar 37,68 MB, Git'te tutulan temas sayfaları toplam 0,71 MB. Bağımsız ikinci üretimde 606 dosyanın SHA-256 özeti eşleşti. Flutter statik analizi ve 124 Flutter testi başarılı. [Katalog, temas sayfaları ve doğrulama](../datasets/synthetic_v1/README.md).
 
+## V0.1 hazır görsel galerisi
+
+200 kaynak WebP, manifest boyutu, SHA-256 ve çözülmüş piksel boyutuyla doğrulandı. Her zorlukta 50 referans var. Katalogla birlikte mobil varlıklar 6.047.739 bayt. Kategori, zorluk ve Türkçe ad araması birlikte çalışır. Hazır görsel ana önizlemeye alındıktan sonra alan seçimi ve ayrıştırma isteğe bağlıdır.
+
+Flutter 3.41.3 ile Windows test motorunda 412 × 850 mantıksal piksel ve 2× yoğunlukta galeri açma, hızlı kaydırma, filtreleme, art arda seçim, seri dokunuş ve tekrar açma denendi. Tek koşuda ilk görüntülerin gelmesi 863 ms, tekrar açma 213 ms, kategori 85 ms, zorluk 108 ms ve arama 193 ms sürdü. Bu süreler widget testindeki bekleme ve çizim adımlarını içerir. Flutter küçük görsel önbelleği ilk açılışta 3,40 MB, kaydırma ve filtreleme sonrasında 13,29 MB oldu. Ana ekrana dönüldüğünde önbellekte sıfır canlı küçük görsel izleyicisi kaldı. İptal, geciken çözme ve görsel değiştirme senaryolarında tam önizleme tutamaçları serbest bırakıldı.
+
+Aynı Flutter sürümü ve üç Android ABI ile temiz paketleme çıktılarında standart debug APK 249.710.722 bayttan 255.790.802 bayta çıktı (+6.080.080 bayt, %2,43). APK içindeki 200 WebP ve katalog girdisi, kaynak mobil dosyalarla bayt düzeyinde eşleşti. Sıkıştırılmış galeri girdileri 6.010.271 bayt. Veri seti sahneleri, maskeler ve temas sayfaları APK dışında kaldı.
+
 ## V0.1 kabul durumu
 
 | Alan | Başarılı | Başarısız | Denenmedi |
 | --- | --- | --- | --- |
+| Hazır Görseller | Katalog, filtreler, önizleme, iptal, seçim sıfırlama, kaynak bırakma, alan seçimi ve Polygon Mask Flutter testlerinde doğrulandı. | Son koşuda hata yok. | Android çalışma zamanı, hazır referansla gerçek JNI GrabCut, Android kare süreleri ve PSS. |
 | Fiziksel telefonda fotoğraf alma | V0.1 sonucu bekleniyor. | V0.1 hata bildirimi yok. | Kamera çekimi ve onayı, galeri seçimi, iptaller, fotoğrafı koruma/değiştirme/kaldırma, dikey/yatay, büyük ve EXIF etiketli görseller, seri dokunuş ve kaynak dosya kontrolü. |
 | Fiziksel telefonda gerçek fotoğraf kalitesi | Sonuç bekleniyor. | Hata bildirimi yok. | Altı fotoğraf kategorisinde aynı seçim üzerinden üç yöntemin değerlendirmesi. |
 | Fiziksel telefonda manuel düzeltme | Sonuç bekleniyor. | Hata bildirimi yok. | Fırçalar, üç boyut, geçmiş, temizleme, iptal, yeniden uygulama, kenar, döndürme ve oturum sıfırlama. |
@@ -45,7 +54,7 @@ V0.1 kabulünde fotoğraf alma, alan seçimi, Polygon Mask, GrabCut ve manuel d�
 
 Önceki Android 13 telefon denemelerinde kamera ve sistem seçicisi açılıp iptal edilebildi. Bu denemeler önceki sürüme aittir. Fiziksel ARM64 üzerinde 16 KiB sayfalı çalışma zamanı ayrıca bekliyor.
 
-V0.1 için 124 Flutter testi, statik analiz ve PowerShell 5.1 ile 7'de 18 Android güvenlik senaryosu geçti. Standart debug APK derlendi. `aapt` paket kimliğini `com.example.fotograf_cizim`, `apksigner` Android APK İmza Şeması v2 imzasını doğruladı. V0.1 fiziksel kabulü kullanıcı sonuçlarını bekliyor. [Emülatör ölçümleri](ARCHITECTURE.md#v01-stabilizasyonu).
+Galeri dahil V0.1 için 139 Flutter testi, statik analiz ve PowerShell 5.1 ile 7'de 18 Android güvenlik senaryosu geçti. Standart debug APK derlendi. `aapt` paket kimliğini `com.example.fotograf_cizim`, `apksigner` Android APK İmza Şeması v2 imzasını doğruladı. V0.1 fiziksel kabulü kullanıcı sonuçlarını bekliyor. [Emülatör ölçümleri](ARCHITECTURE.md#v01-stabilizasyonu).
 
 ## Bekleyen görevler
 
