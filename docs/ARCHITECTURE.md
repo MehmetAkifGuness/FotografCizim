@@ -124,3 +124,53 @@ Aşağıdaki değerler milisaniye cinsinden medyan (minimum–maksimum) olarak v
 Kanal gidiş–dönüş süresi native çalışmayı içerir. Kanal ek süresi, her örnekte native sürenin gidiş–dönüş süresinden çıkarılmasıyla hesaplandı ve kodlama, kuyruk ile aktarımın iki yönünü birlikte kapsar. Gidiş ve dönüş süreleri ayrı ayrı ölçülemedi. Mat ve renk sütunu RGBA Mat'e yazmayı ve BGR dönüşümünü, maske sütunu eşiklemeyi ölçer. Native toplam, köşe ve maske verisini okumayı ve Mat'lerin serbest bırakılmasını da içerir. Sonuçlar sentetik OpenCV prototipine aittir.
 
 İkinci çalıştırmada ADB `dumpsys meminfo` ile debug test sürecinin PSS değeri OpenCV yüklenmeden önce 249.191 KiB (~243,4 MiB), üç boyuttaki işlemler tamamlandıktan sonra 351.769 KiB (~343,5 MiB) ölçüldü. Bu iki yaklaşık anlık örnek, Flutter test süreci ve Android bellek muhasebesini birlikte yansıtır. Ölçüm tepe bellek tüketimini veya OpenCV'ye özel tahsisleri ayırmaz.
+
+## Android entegrasyon testi güvenliği
+
+PowerShell çalıştırıcısı, ayrı test kopyasındaki `namespace`, `applicationId` ve varsa manifest paket adını aynı test kimliğine bağlar. `aapt dump badging` ile önceden derlenen APK'nın gerçek kimliğini ve debug niteliğini doğrular. Kontrol ve çalıştırma süresince APK yazmaya karşı kilitlenir. Emülatör seri numarası, Android emülatör özelliği, AVD adı, Android kullanıcı kimliği ve test paketinin kurulu olmaması ADB üzerinden okunur. Kullanıcı izole AVD onayını açıkça verir.
+
+Varsayılan ön kontrol kurulum yapmaz. Açık `-Run` modu, doğrulanan APK'yı ve cihazı `flutter drive --use-application-binary` ile seçer. `--keep-app-running` Flutter'ın normal test kapanışında paketi kaldırmasını engeller. Kullanılmamış paket kimliği denetimi, yükleme hatasında Flutter'ın eski bir kurulumu kaldırarak yeniden deneme yoluna karşı koruma sağlar. Fiziksel telefonlar bu akışın dışında kalır. [Çalıştırma adımları](../README.md#android-entegrasyon-testi).
+
+## Temiz kopyalarda APK boyutu
+
+OpenCV öncesi `499f8d930fb7c426cf10e6b986093c563cc3d74a` ve sonrası `41f52abb5bab0dd5ba9bc6d2631ea95abfaedfd7` ayrı kaynak kopyalarından Flutter 3.41.3 ile derlendi. Debug için `flutter build apk --debug` kullanıldı. Release denemesinde yalnız `--target-platform android-arm64` verildiğinde OpenCV'nin ARM32 ve x86_64 kütüphaneleri de APK'ya girdi. ARM64 ölçümünde `flutter build apk --release --target-platform android-arm64 --split-per-abi` ve sonrasında `aapt dump badging` ile ABI kontrolü kullanıldı. Release derlemesi projedeki mevcut debug imzalama yapılandırmasıyla alındı. [Flutter APK derleme seçenekleri](https://docs.flutter.dev/deployment/android#build-an-apk).
+
+APK dosyasının toplamı ZIP girdilerine ek olarak arşiv başlıkları, hizalama ve imza alanlarını da içerir. Aşağıdaki ZIP sütunu arşivdeki baytları, ham sütunu açılmış girdilerin baytlarını gösterir. Mağaza indirme boyutu ölçülmedi.
+
+| APK | Dosya boyutu | ZIP girdileri | Ham girdiler | Arşiv ek yükü |
+| --- | ---: | ---: | ---: | ---: |
+| Debug önce | 145.251.647 | 145.188.766 | 186.750.525 | 62.881 |
+| Debug sonra | 249.652.982 | 249.505.819 | 293.684.279 | 147.163 |
+| ARM64 release önce | 15.383.772 | 15.336.263 | 15.893.638 | 47.509 |
+| ARM64 release sonra | 40.744.231 | 40.688.286 | 41.389.233 | 55.945 |
+
+Debug APK farkı 104.401.335 bayt (%71,88). ARM64 release farkı 25.360.459 bayt (%164,85). ARM64 release APK'larında yalnızca `arm64-v8a` doğrulandı. Farka `libopencv_java4.so` 23.972.544 bayt, `libc++_shared.so` 1.292.904 bayt ekledi. Release Flutter motoru ve Dart AOT dosyası her iki sürümde aynı boyutta.
+
+Bileşen boyutları ZIP / ham bayt olarak gösterilmiştir.
+
+| Bileşen | Debug önce | Debug sonra | ARM64 release önce | ARM64 release sonra |
+| --- | ---: | ---: | ---: | ---: |
+| Flutter motoru (`libflutter.so`) | 107.150.388 / 107.150.388 | 107.150.388 / 107.150.388 | 11.317.584 / 11.317.584 | 11.317.584 / 11.317.584 |
+| Vulkan doğrulama katmanı | 15.254.624 / 15.254.624 | 15.254.624 / 15.254.624 | — | — |
+| OpenCV (`libopencv_java4.so`) | — | 99.076.184 / 99.076.184 | — | 23.972.544 / 23.972.544 |
+| C++ çalışma zamanı (`libc++_shared.so`) | — | 3.417.856 / 3.417.856 | — | 1.292.904 / 1.292.904 |
+| Dart JIT kod ve anlık görüntüler | 18.678.897 / 53.710.971 | 18.678.900 / 53.710.947 | — | — |
+| Dart AOT (`libapp.so`) | — | — | 3.474.352 / 3.474.352 | 3.474.352 / 3.474.352 |
+| Android DEX kodu | 3.175.015 / 8.425.652 | 4.900.296 / 12.629.244 | 267.294 / 592.244 | 270.904 / 599.972 |
+| Android lisans varlıkları | — | 91.018 / 221.981 | — | 82.626 / 221.981 |
+| Diğer varlıklar | 834.830 / 2.047.758 | 834.944 / 2.047.954 | 230.618 / 404.810 | 230.711 / 405.004 |
+| Kaynaklar ve üstveri | 95.012 / 161.132 | 101.609 / 175.101 | 46.415 / 104.648 | 46.661 / 104.892 |
+
+ABI başına toplam native kütüphane boyutları ZIP / ham bayt olarak gösterilmiştir.
+
+| ABI | Debug önce | Debug sonra | ARM64 release önce | ARM64 release sonra |
+| --- | ---: | ---: | ---: | ---: |
+| `arm64-v8a` | 52.417.952 / 52.417.952 | 77.683.400 / 77.683.400 | 14.791.936 / 14.791.936 | 40.057.384 / 40.057.384 |
+| `armeabi-v7a` | 31.628.100 / 31.628.100 | 48.311.996 / 48.311.996 | — | — |
+| `x86_64` | 38.358.960 / 38.358.960 | 98.903.656 / 98.903.656 | — | — |
+
+Disk alanı ilk ABI ayırma denemesi sırasında doldu. Yalnızca geçici Flutter çalışma kopyalarının ürettiği çıktılar temizlendikten sonra iki release derlemesi sırayla tamamlandı.
+
+### Maven çözümlemesi
+
+Gradle `org.opencv:opencv:4.13.0` bağımlılığını standart `mavenCentral()` yapılandırmasıyla çözümledi. Hem temiz kaynak kopyasında hem mevcut çalışma ağacında standart debug derlemesi geçti. Maven Central'ın yayımladığı AAR SHA-256 değeri, Gradle önbelleğindeki AAR ile eşleşti. Bu doğrulamada önceki geçici yerel Maven dizini devreye alınmadı. Standart klonun bağımlılığı çözebilmesi için Maven Central erişimi veya daha önce doldurulmuş Gradle önbelleği gerekir. [OpenCV Maven Central kaydı](https://central.sonatype.com/artifact/org.opencv/opencv/4.13.0).

@@ -18,3 +18,16 @@
 16. Onaylanmış teknik kararları gerekçeleriyle [DECISIONS.md](docs/DECISIONS.md) içinde kaydet.
 17. Açık talimat olmadan commit veya push yapma.
 18. Kullanıcı fotoğraflarını test verisi olarak depoya ekleme. Testlerde sentetik veya ekipçe onaylanmış, lisansı uygun görseller kullan. Kişisel deneme görsellerini Git dışında tut. Yerel denemeler için dışlanan `local_photos/` ve `test/local_photos/` dizinleri kullanılabilir.
+
+## Android cihaz güvenliği
+
+- Fiziksel telefonlarda otomatik entegrasyon testi çalıştırma.
+- Kullanıcı açıkça onaylamadan fiziksel cihaza APK yükleme.
+- Kullanıcı açıkça onaylamadan `adb uninstall`, `pm clear` veya veri silen komutlar çalıştırma.
+- Cihazı değiştiren ADB işlemlerinde hedefi `-s <cihaz-kimliği>` ile açıkça belirt.
+- Mevcut uygulamaları izinsiz kaldırma.
+- Kişisel veri içeren emülatörlerde test yapma.
+- Uygulama kimliği ve test ortamı doğrulanmadan cihaz üzerinde test başlatma.
+- Test amacıyla üretim uygulamasının kimliğini veya imzalama yapılandırmasını değiştirme.
+
+Otomatik Android entegrasyon testleri için [README'deki izole emülatör çalışma akışını](README.md#android-entegrasyon-testi) ve `scripts/run_android_integration.ps1` çalıştırıcısını kullan.

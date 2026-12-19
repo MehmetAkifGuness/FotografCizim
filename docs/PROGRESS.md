@@ -15,6 +15,8 @@
 - Android 13 telefonda ayrı debug paketi ve uygulama önbelleğindeki sentetik JPEG ile iki farklı alan seçilip ayrıştırıldı. Seçim içi renkler ve dışarıdaki dama gösterimi fiziksel ekranın piksel örnekleriyle doğrulandı. İkinci seçim sonucu değişti ve kaynak dosyanın baytları korundu.
 - Resmi OpenCV 4.13.0 AAR'ı Android Kotlin köprüsüne bağlandı. Mevcut 80 test korundu ve dokuz yeni Dart testiyle toplam 89 test geçti. Debug APK oluşturuldu. [Bağımlılık, paket boyutu ve 16 KB hizalama](ARCHITECTURE.md#android-opencv-prototipi).
 - Android 13 `arm64-v8a` telefonda geçici test paketiyle altı entegrasyon testi geçti. JNI 4.13.0 sürümünü, beklenen örnek maskeyi ve BGR köşelerini döndürdü. Native girdi denetimi, sentetik EXIF 2 ve 6, kaynak baytlarının korunması ve straight RGBA doğrulandı. Üç çözünürlükte [performans ölçümü](ARCHITECTURE.md#fiziksel-android-ölçümleri) alındı.
+- Android test çalıştırıcısının 17 güvenlik senaryosu sahte komut çıktılarıyla PowerShell 7 ve Windows PowerShell 5.1'de doğrulandı. Geçici kopyada entegrasyon APK'sı derlendi ve `aapt` ile test kimliği, debug niteliği ve açılış etkinliği doğrulandı. Mevcut 89 Flutter testi geçti. Önceki altı OpenCV entegrasyon senaryosu mevcut. Bu doğrulamada fiziksel cihaz veya emülatörde test çalıştırılmadı.
+- İki temiz kaynak kopyasında debug ve yalnız ARM64 içeren release APK'lar ölçüldü. ARM64 release APK boyutu 15.383.772 bayttan 40.744.231 bayta çıktı. Standart Gradle yapılandırması OpenCV 4.13.0'ı çözümledi. [Bileşen boyutları ve Maven doğrulaması](ARCHITECTURE.md#temiz-kopyalarda-apk-boyutu).
 
 ## Mevcut görev
 
@@ -34,7 +36,11 @@ OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi
 
 Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_RESTRICTED` ile reddedildi. Kullanıcının kurulum onayından sonra yeniden deneme başarılı oldu. Önceki kamera ve galeri kabul senaryoları bu denemede çalıştırılmadı.
 
-OpenCV doğrulamasında Flutter 3.41.3, APK'sı henüz üretilmemiş geçici çalışma kopyası için test kapanışında Android `namespace` değerini kullandı. Android paket kayıtları, ilk testin geçici APK ile çalıştığını ve kapanışta önceden kurulu ana `com.example.fotograf_cizim` paketini kaldırdığını gösterdi. İkinci çalıştırmanın kapanışında, APK dosyasından okunan geçici paket kaldırıldı. Fiziksel test adımlarına önceden debug APK üretme ve paket adını doğrulama eklendi.
+## Android test olayı
+
+İlk OpenCV testinde geçici Gradle `applicationId` kullanıldı ve `namespace` ana uygulama kimliğini taşıyordu. Flutter 3.41.3, APK henüz mevcut olmadığından test başında paketi Android manifestinden ve `namespace` değerinden çıkardı. Android cihaz başlatılırken yeni APK'nın geçici kimliği kullanıldı. Test kapanışı, başlangıçta saklanan paket nesnesine işlem uyguladı. Android paket kayıtları, bu aşamada önceden kurulu `com.example.fotograf_cizim` paketinin kaldırıldığını doğruladı. İkinci koşuda hazır APK'dan okunan geçici paket kaldırıldı. [Flutter 3.41.3 APK çözümleme kodu](https://github.com/flutter/flutter/blob/48c32af034/packages/flutter_tools/lib/src/android/application_package.dart) · [Test yaşam döngüsü](https://github.com/flutter/flutter/blob/48c32af034/packages/flutter_tools/lib/src/test/integration_test_device.dart).
+
+Önceki uygulamaya özel verilerin kurtarıldığı doğrulanmadı. Bu görevde telefona APK kurulmadı ve cihaza müdahale edilmedi. Test akışı, [ayrı çalışma kopyası ve izole emülatör ön kontrolüne](../README.md#android-entegrasyon-testi) taşındı.
 
 ## Sonraki adım
 

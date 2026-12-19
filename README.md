@@ -14,7 +14,7 @@ Android'de fotoğraf alma, serbest alan seçimi ve Polygon Mask önizlemesi kull
 
 ## Kurulum ve çalıştırma
 
-Flutter SDK ve Android araç zincirini hazırlayın. Android telefonu USB hata ayıklamasıyla bağlayın veya Android emülatörünü başlatın. Proje kökünde çalıştırın:
+Flutter SDK ve Android araç zincirini hazırlayın. Yerel çalıştırma için Android emülatörünü kullanın. Fiziksel telefona APK kurmak için kullanıcı açıkça onay vermelidir. Proje kökünde çalıştırın:
 
 ```sh
 flutter doctor -v
@@ -42,19 +42,28 @@ Kaynak maske en fazla 32 milyon piksel için üretilir. Ayrıştırma sonucu, ö
 
 Kotlin köprüsü gerçek JNI sürümünü ve sentetik RGBA verisinin renk, EXIF ve maske sonuçlarını doğrular. Uygulamanın Polygon Mask akışı bu köprüye bağlı değildir. [Veri sözleşmesi, lisanslar, APK ve ölçümler](docs/ARCHITECTURE.md#android-opencv-prototipi).
 
-Fiziksel cihazda çalıştırmadan önce ayrı bir çalışma kopyasında geçici bir Android `applicationId` belirleyin (örneğin `com.example.fotograf_cizim.opencvsmoke`). Bu kopyada önce bir debug APK üretin. Android SDK Build Tools içindeki `aapt` ile APK'nın paket adını kontrol edin.
+OpenCV'nin debug ve ARM64 release APK boyutlarına etkisi ayrı kaynak kopyalarından ölçüldü. [APK karşılaştırması](docs/ARCHITECTURE.md#temiz-kopyalarda-apk-boyutu).
 
-```sh
-flutter build apk --debug
-aapt dump badging build/app/outputs/flutter-apk/app-debug.apk
+## Android entegrasyon testi
+
+Otomatik Android testleri, kullanıcının kişisel veri içermediğini onayladığı ayrı bir emülatörde çalışır. [Olay analizi](docs/PROGRESS.md#android-test-olayı).
+
+1. Ayrı bir Git çalışma kopyası hazırlayın. Yalnızca o kopyadaki `android/app/build.gradle.kts` içinde `namespace` ve `applicationId` değerlerini aynı, kullanılmamış test kimliğine ayarlayın (örneğin `com.example.fotograf_cizim.integrationtest`). O kopyanın `AndroidManifest.xml` dosyasında `.MainActivity` adını `com.example.fotograf_cizim.MainActivity` olarak tam belirtin.
+2. Test kopyasında `flutter build apk --debug --target integration_test/opencv_bridge_test.dart` çalıştırın. İsteğe bağlı süre ölçümü için derleme komutuna `--dart-define=OPENCV_BENCHMARK=true` ekleyin.
+3. Ana çalışma kopyasında aşağıdaki komutla ön kontrolü çalıştırın. SDK otomatik bulunmuyorsa `-AndroidSdk` ile yolunu belirtin.
+
+```powershell
+$testOptions = @{
+    DeviceId = 'emulator-5554'
+    ExpectedAvd = 'FotografCizim_Test'
+    TestProject = 'C:\Projects\fotografCizim-test'
+    TestApplicationId = 'com.example.fotograf_cizim.integrationtest'
+    ConfirmIsolatedEmulator = $true
+}
+.\scripts\run_android_integration.ps1 @testOptions
 ```
 
-`package: name` geçici kimlikle eşleştiğinde aynı kopyada smoke testini çalıştırın. Flutter 3.41.3, APK hazır olmadan açılan testin kapanışında Android `namespace` değerine göre paket kaldırabilir. Derleme çıktısı temizlendikten sonra paket kontrolünü tekrarlayın.
-
-```sh
-flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği>
-flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği> --dart-define=OPENCV_BENCHMARK=true
-```
+Ön kontrol başarılı olduğunda aynı komutu açıkça `-Run` ile çalıştırabilirsiniz. Çalıştırıcı doğruladığı APK'yı `flutter drive` komutuna verir ve test paketini emülatörde bırakır. Sonraki koşu için kullanılmamış bir test kimliği veya ayrı bir test emülatörü gerekir. Çalıştırıcının sahte komut çıktılarıyla testleri `powershell -File scripts/tests/run_android_integration_test.ps1` ile çalışır.
 
 ## Android cihaz kabul kontrolü
 
