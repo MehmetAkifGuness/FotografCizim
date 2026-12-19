@@ -6,8 +6,10 @@ import '../../area_selection/models/polygon_selection.dart';
 import '../../image_geometry/image_viewport_transform.dart';
 import '../../photo_acquisition/presentation/photo_preview.dart';
 import '../logic/grab_cut_masks.dart';
+import '../logic/mask_brush.dart';
 import '../logic/polygon_mask_rasterizer.dart';
 import '../logic/segmentation_result.dart';
+import 'mask_refinement_screen.dart';
 
 typedef PolygonMaskScreen = SegmentationScreen;
 
@@ -21,6 +23,7 @@ class SegmentationScreen extends StatefulWidget {
     required this.selection,
     required this.segment,
     this.grabCut,
+    this.refine,
     this.initialMethod = SegmentationMethod.polygonMask,
   });
 
@@ -28,6 +31,7 @@ class SegmentationScreen extends StatefulWidget {
   final PolygonSelection selection;
   final SegmentImage segment;
   final SegmentImage? grabCut;
+  final RefineImage? refine;
   final SegmentationMethod initialMethod;
 
   @override
@@ -37,6 +41,13 @@ class SegmentationScreen extends StatefulWidget {
 class _SegmentationScreenState extends State<SegmentationScreen> {
   SegmentationResult? _result;
   ({String message, bool retry})? _problem;
+  ({
+    SegmentationResult? reference,
+    MaskBrushHistory history,
+    ({String message, bool retry})? initialProblem,
+  })?
+  _refinement;
+  bool _editorOpen = false;
   late SegmentationMethod _method;
   int _request = 0;
   bool _processing = false;
@@ -65,13 +76,16 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
     if (_processing || _leaving) return;
     final request = ++_request;
     final previous = _result;
+    final previousReference = _refinement?.reference;
     setState(() {
       _processing = true;
       _problem = null;
       _result = null;
       _method = method;
+      _refinement = null;
     });
     previous?.dispose();
+    previousReference?.dispose();
     try {
       final segment = method == SegmentationMethod.polygonMask
           ? widget.segment
@@ -93,6 +107,60 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
   }
 
   bool _accepts(int request) => mounted && !_leaving && request == _request;
+
+  Future<void> _openRefinement() async {
+    final refine = widget.refine;
+    if (refine == null || _processing || _editorOpen || _leaving) return;
+    final request = _request;
+    final session = _refinement ??= (
+      reference: _result?.clone(),
+      history: MaskBrushHistory(widget.photo.sourceSize),
+      initialProblem: _problem,
+    );
+    final photo = widget.photo.clone();
+    final selection = widget.selection;
+    _editorOpen = true;
+    final MaskRefinementEdit? edit;
+    try {
+      edit = await Navigator.of(context).push<MaskRefinementEdit>(
+        MaterialPageRoute(
+          builder: (_) => MaskRefinementScreen(
+            photo: photo,
+            selection: selection,
+            reference: session.reference?.mask,
+            history: session.history,
+            refine: refine,
+            sessionIsCurrent: () => _accepts(request),
+          ),
+        ),
+      );
+    } finally {
+      photo.dispose();
+      _editorOpen = false;
+    }
+    if (edit == null) return;
+    if (!_accepts(request)) {
+      edit.result?.dispose();
+      return;
+    }
+    if (edit.usePolygon) {
+      await _process(SegmentationMethod.polygonMask);
+      return;
+    }
+    final previous = _result;
+    final result = edit.result ?? session.reference?.clone();
+    final history = edit.history;
+    setState(() {
+      _result = result;
+      _problem = result == null ? session.initialProblem : null;
+      _refinement = (
+        reference: session.reference,
+        history: history,
+        initialProblem: session.initialProblem,
+      );
+    });
+    previous?.dispose();
+  }
 
   ({String message, bool retry}) _describe(Object error) => switch (error) {
     PolygonMaskFailure.sourceTooLarge => (
@@ -135,7 +203,9 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
       message: 'Görüntü verisi GrabCut ile işlenemedi.',
       retry: false,
     ),
-    GrabCutFailure.nativeFailure || GrabCutFailure.unexpectedResponse => (
+    GrabCutFailure.nativeFailure ||
+    GrabCutFailure.unexpectedResponse ||
+    GrabCutFailure.noBrushEffect => (
       message:
           'GrabCut tamamlanamadı. Tekrar deneyebilir veya Polygon Mask kullanabilirsiniz.',
       retry: true,
@@ -146,6 +216,7 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
   @override
   void dispose() {
     _result?.dispose();
+    _refinement?.reference?.dispose();
     super.dispose();
   }
 
@@ -168,6 +239,13 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
                       Expanded(child: _TransparentPreview(result: result)),
                       if (result.selectionNarrowed == false)
                         const Text('GrabCut seçim maskesini değiştirmedi.'),
+                      if (result.ignoredBrushStrokes > 0)
+                        Text(
+                          '${result.ignoredBrushStrokes} işaret çalışma maskesinde bir piksele ulaşmadı.',
+                        ),
+                      if (result.method == SegmentationMethod.grabCut &&
+                          widget.refine != null)
+                        _refinementButton(),
                       if (widget.grabCut != null) _otherMethod(result.method),
                     ],
                   )
@@ -200,6 +278,9 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
                                 child: const Text('Tekrar Dene'),
                               ),
                             ],
+                            if (_method == SegmentationMethod.grabCut &&
+                                widget.refine != null)
+                              _refinementButton(),
                             if (_method == SegmentationMethod.grabCut)
                               _otherMethod(_method),
                           ],
@@ -212,6 +293,11 @@ class _SegmentationScreenState extends State<SegmentationScreen> {
       ),
     );
   }
+
+  Widget _refinementButton() => FilledButton.tonal(
+    onPressed: _openRefinement,
+    child: const Text('Maskeyi düzelt'),
+  );
 
   Widget _otherMethod(SegmentationMethod used) {
     final other = used == SegmentationMethod.polygonMask

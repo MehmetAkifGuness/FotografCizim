@@ -21,15 +21,18 @@
 - Kullanıcı onaylı Pixel 6 emülatöründe beş OpenCV ve yedi GrabCut senaryosu geçti. OpenCV 4.13.0 JNI, x86_64 üzerinde 16 KB sayfalı ortamda çalıştı. Altı sentetik örnekte GrabCut IoU 1,0000, yanlış ve kayıp ön plan sayıları sıfırdı. [Kalite sonuçları](ARCHITECTURE.md#kalite-ve-ölçüm).
 - Gerçek AVD adı yanıtında `OK` öncesinde boş bir satır geldiği için ilk güvenli ön kontrol kurulumu durdurdu. Çalıştırıcıya bu yanıt biçimi ve bir regresyon testi eklendi. AVD adı, seri ve paket kimliği denetimleri aynen uygulandı.
 - Aynı izole emülatörde ayrı benchmark APK'sıyla dokuz kombinasyonun her birinde bir ısınma ve üç ölçüm tamamlandı. Varsayılan 768/3 için medyan toplam 2399,0 ms. İşlemler öncesinde, sırasında ve sonrasında yaklaşık PSS örnekleri alındı. 111 Flutter testi ve 18 güvenlik senaryosu geçti. [Süre ve bellek](ARCHITECTURE.md#kalite-ve-ölçüm).
+- Manuel maske düzeltme, iki fırça, üç boyut ve hareket düzeyinde geri alma ile eklendi. 111 mevcut Flutter testi korundu ve 13 yeni testle toplam 124 test geçti. Statik analiz, 18 Android güvenlik senaryosu (PowerShell 5.1 ve 7) ve standart debug APK derlemesi başarılı.
+- İlk izole Pixel 6 koşusunda 16 entegrasyon senaryosu geçti. İki EXIF hizalama örneğinde boş maske oluştu. Çevresinde arka plan payı bulunan asimetrik bir JPEG hazırlandı. Yeni geçici kimlikle yapılan ikinci onaylı koşuda 18 senaryonun tamamı geçti. Eksik ve fazla ön plan örneklerinde IoU yükseldi. Çakışma önceliği, çokgen sınırı, EXIF 2 ve 6 hizası ve kaynak JPEG baytları korundu. [IoU, süre ve bellek değerlendirmesi](ARCHITECTURE.md#manuel-düzeltme-kabul-ölçümleri).
 
 ## Mevcut görev
 
-Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. GrabCut JNI, sentetik kalite ve performans ölçümleri Pixel 6 emülatöründe tamamlandı. Geçici 768 piksel ve 3 iterasyon varsayılanı sürüyor. [Maske sözleşmesi ve ölçümler](ARCHITECTURE.md#grabcut).
+Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. GrabCut sonucunu düzeltmek için kullanıcı ön plan ve arka plan işaretleri ekleyebiliyor. Geçici 768 piksel ve 3 iterasyon varsayılanı sürüyor. [Maske sözleşmesi ve manuel düzeltme](ARCHITECTURE.md#manuel-maske-düzeltme).
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
 - Fiziksel cihazda GrabCut kabulü ve varsayılan çalışma boyutu ile iterasyonun farklı görüntülerde değerlendirilmesi.
+- Fiziksel cihazda manuel maske düzeltme, ekran döndürme, dokunma ve gerçek fotoğraf performansı kabulü.
 - OpenCV için 16 KB çalışma zamanı x86_64 emülatöründe doğrulandı. Fiziksel ARM64 doğrulaması ve yayın kimliği seçimi açık.
 
 ## Tespit edilen sorunlar

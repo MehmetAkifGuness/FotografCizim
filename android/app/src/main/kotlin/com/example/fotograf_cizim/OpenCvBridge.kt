@@ -132,7 +132,10 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
             check(labels.rows() == height && labels.cols() == width && labels.type() == CvType.CV_8UC1)
             val output = ByteArray(initial.size)
             check(labels.get(0, 0, output) == output.size)
-            check(output.all { it.toInt() in Imgproc.GC_BGD..Imgproc.GC_PR_FGD })
+            check(output.indices.all { index ->
+                output[index].toInt() in Imgproc.GC_BGD..Imgproc.GC_PR_FGD &&
+                    (initial[index].toInt() > Imgproc.GC_FGD || initial[index] == output[index])
+            })
             return mapOf(
                 "width" to width,
                 "height" to height,

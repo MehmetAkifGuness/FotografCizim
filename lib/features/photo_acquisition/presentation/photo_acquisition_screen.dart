@@ -129,6 +129,7 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
         selection: selection,
         segment: _maskProcessor.segment,
         grabCut: _grabCutProcessor.segment,
+        refine: _grabCutProcessor.refine,
         initialMethod: method,
       ),
     );

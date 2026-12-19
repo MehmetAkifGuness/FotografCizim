@@ -12,6 +12,7 @@ enum SegmentationMethod {
 
 typedef GrabCutTimings = ({
   int initialMaskMicros,
+  int brushMicros,
   int nativeMicros,
   int sourceMaskMicros,
   int previewMicros,
@@ -25,6 +26,7 @@ final class SegmentationResult {
     this.method = SegmentationMethod.polygonMask,
     this.selectionNarrowed,
     this.grabCutTimings,
+    this.ignoredBrushStrokes = 0,
   });
 
   final BinaryMask mask;
@@ -32,6 +34,16 @@ final class SegmentationResult {
   final SegmentationMethod method;
   final bool? selectionNarrowed;
   final GrabCutTimings? grabCutTimings;
+  final int ignoredBrushStrokes;
+
+  SegmentationResult clone() => SegmentationResult(
+    mask: mask,
+    preview: preview.clone(),
+    method: method,
+    selectionNarrowed: selectionNarrowed,
+    grabCutTimings: grabCutTimings,
+    ignoredBrushStrokes: ignoredBrushStrokes,
+  );
 
   void dispose() => preview.dispose();
 }

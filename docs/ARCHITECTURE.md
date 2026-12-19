@@ -149,6 +149,30 @@ Süreler milisaniye cinsinden minimum / medyan / maksimum sırasındadır. Nativ
 
 En yüksek **örneklenen** toplam PSS 1024/3 sırasında 371.501 KiB. Sürekli izleme yapılmadığından gerçek tepe bilinmiyor. Son üç örnekte toplam PSS 206.198 → 199.402 → 193.261 KiB, native heap PSS 43.460 → 43.468 → 37.076 KiB olarak düştü. İşlemler boyunca PSS dalgalandı. Bu kısa koşuda sürekli büyüme gözlenmedi. Native çağrı tamamlanmadan önce `Mat` nesneleri Kotlin `finally` bloklarında bırakılır. PSS düşüşü geçici tahsislerin azaldığıyla uyumludur. Uzun süreli sızıntı profili ve fiziksel ARM64 performansı açık.
 
+### Manuel maske düzeltme
+
+- Düzeltme ekranı orijinal fotoğrafı ve çokgeni gösterir. `ImageViewportTransform` ekran noktalarını EXIF yönü uygulanmış kaynak piksel uzayına taşır. Her hareket fırça türünü, noktaları ve kaynak yarıçapını değiştirilemez olarak saklar. Hareket başına 256 nokta, oturum başına 64 hareket ve geçmişte toplam 4096 nokta sınırı vardır. Bu sınırlar yarıçaplı çizgi parçalarının işlem yükünü ve geçmiş belleğini sınırlar. Geri alınan kayıtlar ileri alınana veya yeni hareketle silinene kadar bütçeye dahildir.
+- Arka plan işçisi, tek dokunuşu disk ve ardışık noktaları fırça yarıçaplı kapsüller halinde çalışma pikseli merkezlerinde tarar. X ve Y örnekleme aralıklarını kaynak boyutuna göre ayrı hesaplar. Son geçerli hareket örtüşen çalışma pikselinin etiketini belirler. Çokgen dışı ve alpha değeri sıfır olan pikseller her zaman kesin arka plandır. Çalışma piksellerine ulaşmayan işaretler için arayüz geri bildirim verir.
+- İlk geçerli otomatik GrabCut maskesi oturum boyunca sabit kalır. Sonuçtaki ön plan `GC_PR_FGD` (3), çokgen içindeki diğer görünür pikseller `GC_PR_BGD` (2) olur. İlk otomatik işlem başarısızsa başlangıç etiketi çokgenden türetilir. Fırçalar sırayla `GC_FGD` (1) veya `GC_BGD` (0) yazar. Örnek eşiği fırçalardan sonra denetlenir. Native taraf her istek için yeni modellerle `GC_INIT_WITH_MASK` kullanır. Kesin etiketler native çıkışta doğrulanır ve kaynak maskesi yeniden çokgenle kesiştirilir. Çalışma varsayılanı 768 piksel ve 3 iterasyondur.
+- Geri alma, ileri alma ve temizleme hareket geçmişini düzenler. Uygulama ancak onayla sonuca geçer. Başarısız işlem son geçerli maskeyi ve düzenleme geçmişini korur. Kullanıcı yeniden deneyebilir, iptal edebilir veya Polygon Mask'e geçebilir. Yeni seçim veya fotoğraf oturumu geçersiz kılar. Gecikmiş yanıtın önizlemesi serbest bırakılır.
+- Geçmişte 4096 noktanın iki 64 bit koordinatı 64 KiB sayısal veri eder. Nesne ve liste üstverileri bu hesaba dahil değildir. Sabit referans ve görüntü, fırça geçmişinin kopyalarıyla paylaşılır. Geri alma adımında maske veya RGBA kopyası ayrılmaz. Uygulama sırasında ek uygunluk tamponu ile çalışma boyutuna indirilen referansın her biri 1024² sınırında en fazla 1 MiB'dir. Kaynak boyutlu ikili maske mevcut çıktı temsili olarak korunur.
+
+#### Manuel düzeltme kabul ölçümleri
+
+İzole `Pixel_6` emülatöründe Android API 37, x86_64 ve 16 KiB sayfa boyutuyla debug APK üzerinden 18 entegrasyon senaryosu geçti. Test çalıştırıcısı kapanış adımıyla birlikte 19 başarı bildirdi. OpenCV 4.13.0 gerçek JNI üzerinden çalıştı. Çalıştırıcı iki koşuda da ayrı kopyadaki APK'nın kimliğini, debug niteliğini, AVD adını ve yeni test paketinin kullanılmamış olduğunu doğruladı. Her koşuda `namespace` ve `applicationId` aynı geçici kimliği kullandı.
+
+| Sentetik örnek | IoU önce → sonra | Yanlış ön plan önce → sonra | Kayıp ön plan önce → sonra | Otomatik toplam (ms) | Fırça taraması (ms) | Düzeltme toplamı (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kamufle olan eksik ön plan | 0,9243 → 0,9930 | 0 → 4 | 43 → 0 | 90,207 | 48,202 | 140,003 |
+| Nesneyle aynı renkli arka plan | 0,9358 → 1,0000 | 36 → 0 | 0 → 0 | 70,816 | 0,104 | 53,733 |
+| Çakışma, son hareket ön plan | 1,0000 → 0,9633 | 0 → 20 | 0 → 0 | 95,105 | 0,266 | 65,448 |
+| Çakışma, son hareket arka plan | 1,0000 → 0,9394 | 0 → 20 | 0 → 13 | 95,105 | 0,226 | 78,039 |
+| EXIF 2 fırça hizası | 1,0000 → 0,9913 | 0 → 0 | 0 → 5 | 74,111 | 5,155 | 69,066 |
+| EXIF 6 fırça hizası | 1,0000 → 0,9913 | 0 → 0 | 0 → 5 | 72,306 | 0,119 | 64,761 |
+| 1024 × 768 kaynak, 768/3, ısınma sonrası | 0,9749 → 0,9974 | 3408 → 340 | 0 → 0 | 2214,519 | 0,825 | 962,527 |
+
+Çakışma ve EXIF örneklerinde işaretler doğru nesne maskesini kasıtlı olarak değiştirdi. Alçalan IoU, hedefe uygulanan kesin etiketlerin etkisini yansıtır. Çakışma testi seçimin dışından başlayıp sınırı geçen fırçanın dış piksellere etki etmediğini de doğruladı. İlk koşuda dört renkli EXIF örneğiyle başlangıç maskesi boş kaldı. İkinci koşu, arka plan payı olan asimetrik bir JPEG ile iki EXIF yönünde fırça hizasını ve kaynak baytlarını doğruladı. Fırça süresi toplam düzeltme süresinin içindedir. Isınma sonrası değer tek emülatör ölçümüdür. Fiziksel cihazda süre ve süreç belleği ölçümü bekliyor.
+
 ## Android OpenCV prototipi
 
 - `OpenCvBridge.getStatus` Kotlin'de ilk istekte `OpenCVLoader.initLocal()` çağırır ve JNI üzerinden `Core.getVersionString()` sonucunu döndürür. Başlatma süresi mikrosaniye cinsindedir. Köprüde sürüm önbelleğe alındığında başlatma süresi sıfır gelir. Eksik kanal veya bulunamayan native kütüphane Dart'ta sürümsüz durum döndürür.

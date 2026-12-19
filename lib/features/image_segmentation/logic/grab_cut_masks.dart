@@ -1,5 +1,8 @@
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
+import 'mask_brush.dart';
+import 'mask_brush_rasterizer.dart';
 import 'mask_preview_pixels.dart';
 import 'polygon_mask_rasterizer.dart';
 
@@ -12,6 +15,7 @@ enum GrabCutFailure implements Exception {
   unavailable,
   nativeFailure,
   busy,
+  noBrushEffect,
 }
 
 const _minSamples = 5;
@@ -22,24 +26,78 @@ Uint8List createGrabCutLabels({
   required int width,
   required int height,
   required Uint8List straightRgba,
+}) => prepareGrabCutLabels(
+  polygon: polygon,
+  width: width,
+  height: height,
+  straightRgba: straightRgba,
+).labels;
+
+({Uint8List labels, int brushMicros, int ignoredStrokes}) prepareGrabCutLabels({
+  required BinaryMask polygon,
+  required int width,
+  required int height,
+  required Uint8List straightRgba,
+  BinaryMask? reference,
+  List<MaskStroke> strokes = const [],
 }) {
   PolygonMaskRasterizer.checkSize(width, height);
   final count = width * height;
-  if (straightRgba.length != count * 4) throw GrabCutFailure.invalidInput;
+  if (straightRgba.length != count * 4 ||
+      (reference != null &&
+          (reference.width != polygon.width ||
+              reference.height != polygon.height))) {
+    throw GrabCutFailure.invalidInput;
+  }
   final selection = maskForPreview(polygon, width, height);
+  final initial = reference == null
+      ? selection
+      : maskForPreview(reference, width, height);
   final labels = Uint8List(count);
-  var foreground = 0;
+  final allowed = strokes.isEmpty ? null : Uint8List(count);
   for (var i = 0; i < count; i++) {
     if (selection[i] == BinaryMask.foreground && straightRgba[i * 4 + 3] != 0) {
-      labels[i] = 3; // GC_PR_FGD. Zero-initialized bytes are GC_BGD.
-      foreground++;
+      labels[i] = initial[i] == BinaryMask.foreground ? 3 : 2;
+      allowed?[i] = 1;
     }
+  }
+  var brushMicros = 0;
+  var ignored = 0;
+  if (allowed != null) {
+    final clock = Stopwatch()..start();
+    try {
+      ignored = rasterizeMaskStrokes(
+        strokes: strokes,
+        sourceSize: Size(polygon.width.toDouble(), polygon.height.toDouble()),
+        width: width,
+        height: height,
+        labels: labels,
+        allowed: allowed,
+      );
+    } on ArgumentError {
+      throw GrabCutFailure.invalidInput;
+    }
+    brushMicros = clock.elapsedMicroseconds;
+    if (ignored == strokes.length) throw GrabCutFailure.noBrushEffect;
+  }
+  var foreground = 0;
+  for (final label in labels) {
+    if (label == 1 || label == 3) foreground++;
   }
   if (foreground < _minSamples) throw GrabCutFailure.insufficientForeground;
   if (count - foreground < _minSamples) {
     throw GrabCutFailure.insufficientBackground;
   }
-  return labels;
+  return (labels: labels, brushMicros: brushMicros, ignoredStrokes: ignored);
+}
+
+void verifyDefiniteGrabCutLabels(Uint8List initial, Uint8List result) {
+  if (initial.length != result.length) throw GrabCutFailure.unexpectedResponse;
+  for (var i = 0; i < initial.length; i++) {
+    if (initial[i] <= 1 && result[i] != initial[i]) {
+      throw GrabCutFailure.unexpectedResponse;
+    }
+  }
 }
 
 ({BinaryMask mask, bool selectionNarrowed}) composeGrabCutMask({

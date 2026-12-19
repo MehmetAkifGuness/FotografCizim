@@ -9,8 +9,8 @@ const _jpeg =
     'AAAAAAAAAAD/xAAXAQEBAQEAAAAAAAAAAAAAAAAACAoJ/8QAFBEBAAAAAAAAAAAAAAAAAAAA'
     'AP/aAAwDAQACEQMRAD8AyWmd3AAUATexjgIttdDpgA6sGH9SAD//2Q==';
 
-List<int> jpegWithOrientation(int? orientation) {
-  final jpeg = base64Decode(_jpeg);
+List<int> jpegWithOrientation(int? orientation, {List<int>? source}) {
+  final jpeg = source ?? base64Decode(_jpeg);
   if (orientation == null) return jpeg;
 
   // APP1 marker and a little-endian TIFF IFD with the Orientation tag.

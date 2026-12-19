@@ -8,6 +8,7 @@ import '../../area_selection/models/polygon_selection.dart';
 import '../../photo_acquisition/presentation/photo_preview.dart';
 import '../data/opencv_bridge.dart';
 import 'grab_cut_masks.dart';
+import 'mask_brush.dart';
 import 'mask_preview_pixels.dart';
 import 'polygon_mask_rasterizer.dart';
 import 'segmentation_result.dart';
@@ -22,6 +23,36 @@ final class GrabCutProcessor {
     PolygonSelection selection, {
     int longEdge = defaultLongEdge,
     int iterations = defaultIterations,
+  }) => _segment(photo, selection, longEdge: longEdge, iterations: iterations);
+
+  Future<SegmentationResult> refine(
+    PhotoPreview photo,
+    PolygonSelection selection, {
+    required BinaryMask? reference,
+    required List<MaskStroke> strokes,
+    int longEdge = defaultLongEdge,
+    int iterations = defaultIterations,
+  }) async {
+    if (strokes.isEmpty || strokes.length > MaskBrushHistory.maxStrokes) {
+      throw GrabCutFailure.invalidInput;
+    }
+    return _segment(
+      photo,
+      selection,
+      longEdge: longEdge,
+      iterations: iterations,
+      reference: reference,
+      strokes: List.unmodifiable(strokes),
+    );
+  }
+
+  Future<SegmentationResult> _segment(
+    PhotoPreview photo,
+    PolygonSelection selection, {
+    required int longEdge,
+    required int iterations,
+    BinaryMask? reference,
+    List<MaskStroke> strokes = const [],
   }) async {
     if (_processing) throw GrabCutFailure.busy;
     if (longEdge < 1 ||
@@ -41,6 +72,8 @@ final class GrabCutProcessor {
         source: input,
         size: size,
         rgba: TransferableTypedData.fromList([working]),
+        reference: reference,
+        strokes: strokes,
       ));
       final native = await const OpenCvBridge().grabCutRgba(
         width: size.width,
@@ -61,6 +94,7 @@ final class GrabCutProcessor {
         polygon: initial.polygon,
         size: size,
         labels: native.resultLabels,
+        hardLabels: strokes.isEmpty ? null : initial.labels,
         previewWidth: frame.width,
         previewHeight: frame.height,
         previewRgba: TransferableTypedData.fromList([previewPixels]),
@@ -76,8 +110,10 @@ final class GrabCutProcessor {
         preview: preview,
         method: SegmentationMethod.grabCut,
         selectionNarrowed: masked.selectionNarrowed,
+        ignoredBrushStrokes: initial.ignoredStrokes,
         grabCutTimings: (
           initialMaskMicros: initial.initialMaskMicros,
+          brushMicros: initial.brushMicros,
           nativeMicros: native.nativeMicros,
           sourceMaskMicros: masked.sourceMaskMicros,
           previewMicros:
@@ -161,12 +197,16 @@ typedef _InitialJob = ({
   PolygonMaskInput source,
   _PixelSize size,
   TransferableTypedData rgba,
+  BinaryMask? reference,
+  List<MaskStroke> strokes,
 });
 typedef _InitialPixels = ({
   TransferableTypedData polygon,
   Uint8List rgba,
   Uint8List labels,
   int initialMaskMicros,
+  int brushMicros,
+  int ignoredStrokes,
 });
 
 Future<_InitialPixels> _prepareOnWorker(_InitialJob job) => Isolate.run(() {
@@ -177,17 +217,21 @@ Future<_InitialPixels> _prepareOnWorker(_InitialJob job) => Isolate.run(() {
     coordinates: job.source.coordinates,
   );
   final rgba = job.rgba.materialize().asUint8List();
-  final labels = createGrabCutLabels(
+  final seeds = prepareGrabCutLabels(
     polygon: polygon,
     width: job.size.width,
     height: job.size.height,
     straightRgba: rgba,
+    reference: job.reference,
+    strokes: job.strokes,
   );
   return (
     polygon: TransferableTypedData.fromList([polygon.pixels]),
     rgba: rgba,
-    labels: labels,
+    labels: seeds.labels,
     initialMaskMicros: clock.elapsedMicroseconds,
+    brushMicros: seeds.brushMicros,
+    ignoredStrokes: seeds.ignoredStrokes,
   );
 });
 
@@ -197,6 +241,7 @@ typedef _FinishJob = ({
   TransferableTypedData polygon,
   _PixelSize size,
   Uint8List labels,
+  Uint8List? hardLabels,
   int previewWidth,
   int previewHeight,
   TransferableTypedData previewRgba,
@@ -211,6 +256,9 @@ typedef _FinishedPixels = ({
 
 Future<_FinishedPixels> _finishOnWorker(_FinishJob job) => Isolate.run(() {
   final clock = Stopwatch()..start();
+  if (job.hardLabels case final labels?) {
+    verifyDefiniteGrabCutLabels(labels, job.labels);
+  }
   final result = composeGrabCutMask(
     sourceWidth: job.sourceWidth,
     sourceHeight: job.sourceHeight,

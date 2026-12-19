@@ -11,6 +11,7 @@ import 'package:integration_test/integration_test.dart';
 
 import '../test/support/oriented_jpeg.dart';
 import 'grab_cut_cases.dart';
+import 'mask_refinement_cases.dart';
 
 const _bridge = OpenCvBridge();
 const _benchmark = bool.fromEnvironment('OPENCV_BENCHMARK');
@@ -234,6 +235,7 @@ void main() {
     });
   }
   registerGrabCutTests();
+  registerMaskRefinementTests();
 }
 
 Map<String, num> _stats(List<int> micros) {

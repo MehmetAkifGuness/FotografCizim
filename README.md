@@ -4,7 +4,7 @@ Fotoğraf Çizim, kullanıcıların referans görselleri çizdiği ve ileride ç
 
 ## Geliştirme durumu
 
-Android'de fotoğraf alma, serbest alan seçimi ve Polygon Mask önizlemesi bulunur. Android OpenCV köprüsüne eklenen GrabCut için cihaz doğrulaması bekliyor. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
+Android'de fotoğraf alma, serbest alan seçimi, Polygon Mask önizlemesi, GrabCut ve fırçayla maske düzeltme bulunur. Fiziksel cihaz kabulü bekliyor. Fotoğraflar cihazda kalır. Çizim araçları ve puanlama plan aşamasındadır.
 
 - Flutter 3.41.3, Dart 3.11.1 ve `image_picker` 1.2.4 (Android API 24+)
 - Android prototipi için Maven Central üzerinden OpenCV 4.13.0 (Apache-2.0)
@@ -44,6 +44,10 @@ Alanı onayladıktan sonra **GrabCut** ile seçim içindeki nesne sınırların�
 
 GrabCut için geçici varsayılanlar 768 piksel uzun kenar ve 3 iterasyondur. Piksel ve renk benzerliği sonucu etkiler. [Maske kuralları ve sentetik doğrulama](docs/ARCHITECTURE.md#grabcut).
 
+**Maskeyi düzelt** ile orijinal fotoğraf üzerinde yeşil fırçayla nesneye piksel ekleyin veya kırmızı fırçayla arka planı işaretleyin. Üç fırça boyutu, geri alma, ileri alma ve temizleme seçenekleri bulunur. **Düzeltmeyi uygula** işlemi başlatır. Bütün işaretleri temizleyip uygularsanız ilk GrabCut sonucuna dönersiniz. [Manuel düzeltme ve ölçümler](docs/ARCHITECTURE.md#manuel-maske-düzeltme).
+
+İzole `Pixel_6` emülatöründe 18 Android entegrasyon senaryosu geçti. İki sentetik maske hatasında IoU sırasıyla 0,9243'ten 0,9930'a ve 0,9358'den 1,0000'a yükseldi. [Kabul ölçümleri](docs/ARCHITECTURE.md#manuel-düzeltme-kabul-ölçümleri).
+
 ## Android OpenCV prototipi
 
 Kotlin köprüsü gerçek JNI sürümünü ve sentetik RGBA verisinin renk, EXIF ve maske sonuçlarını doğrular. Uygulamanın Polygon Mask akışı bu köprüye bağlı değildir. [Veri sözleşmesi, lisanslar, APK ve ölçümler](docs/ARCHITECTURE.md#android-opencv-prototipi).
@@ -55,7 +59,7 @@ OpenCV'nin debug ve ARM64 release APK boyutlarına etkisi ayrı kaynak kopyalar�
 Otomatik Android testleri, kullanıcının kişisel veri içermediğini onayladığı ayrı bir emülatörde çalışır. [Olay analizi](docs/PROGRESS.md#android-test-olayı).
 
 1. Ayrı bir Git çalışma kopyası hazırlayın. Yalnızca o kopyadaki `android/app/build.gradle.kts` içinde `namespace` ve `applicationId` değerlerini aynı, kullanılmamış test kimliğine ayarlayın (örneğin `com.example.fotograf_cizim.integrationtest`). O kopyanın `AndroidManifest.xml` dosyasında `.MainActivity` adını `com.example.fotograf_cizim.MainActivity` olarak tam belirtin.
-2. Test kopyasında `flutter build apk --debug --target integration_test/opencv_bridge_test.dart` çalıştırın. Bu hedef, OpenCV köprüsü ve GrabCut senaryolarını içerir. İsteğe bağlı süre ölçümü için derleme komutuna `--dart-define=OPENCV_BENCHMARK=true` ekleyin.
+2. Test kopyasında `flutter build apk --debug --target integration_test/opencv_bridge_test.dart` çalıştırın. Bu hedef OpenCV köprüsünü, otomatik GrabCut'ı ve manuel fırça kabul senaryolarını sınar. İsteğe bağlı OpenCV süre ölçümü için derleme komutuna `--dart-define=OPENCV_BENCHMARK=true` ekleyin.
 3. Ana çalışma kopyasında aşağıdaki komutla ön kontrolü çalıştırın. SDK otomatik bulunmuyorsa `-AndroidSdk` ile yolunu belirtin.
 
 ```powershell
@@ -79,5 +83,6 @@ Android 13 telefonda uygulama, kamera ve sistem fotoğraf seçicisi açıldı. K
 - Galeriden güvenli bir dikey, yatay ve büyük (örneğin 12 MP) test görseli seçin. Kenarların kırpılmadığını, yönün doğru göründüğünü ve uygulamanın yanıt verdiğini kontrol edin. Varsa aynalı EXIF örneğini de deneyin.
 - Önizleme açıkken kamera ve galeriyi ayrı ayrı iptal edin. Önceki fotoğrafın yerinde kaldığını doğrulayın. Yeni fotoğrafla değiştirin ve **Fotoğrafı kaldır** ile temizleyin. Kaynak dosyanın galeride kaldığını kontrol edin.
 - Fotoğraf alma düğmelerine art arda dokunun. Tek bir kamera veya seçici açılmalı.
+- Fiziksel cihazda GrabCut sonucunu iki fırçayla düzeltin. Seçim sınırını, cihaz döndürülünce işaretlerin yerini, geri alma ve ileri almayı, temizleyip ilk sonuca dönmeyi ve iptalde uygulanmış maskenin korunmasını kontrol edin.
 
 [Proje bağlamı](docs/PROJECT_CONTEXT.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md) · [Kararlar](docs/DECISIONS.md) · [İlerleme](docs/PROGRESS.md) · [Geliştirme kuralları](AGENTS.md)
