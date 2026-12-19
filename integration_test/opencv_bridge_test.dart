@@ -17,6 +17,10 @@ const _benchmark = bool.fromEnvironment('OPENCV_BENCHMARK');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('GRABCUT_BENCHMARK_ONLY')) {
+    registerGrabCutBenchmark();
+    return;
+  }
 
   testWidgets('JNI reports version and transforms asymmetric pixels', (
     tester,

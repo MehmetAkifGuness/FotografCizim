@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -8,6 +9,8 @@ import 'package:fotograf_cizim/features/area_selection/models/polygon_selection.
 import 'package:fotograf_cizim/features/image_segmentation/logic/grab_cut_masks.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/grab_cut_processor.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_processor.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_rasterizer.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/segmentation_result.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 
 import '../test/support/grab_cut_fixtures.dart';
@@ -36,32 +39,38 @@ void registerGrabCutTests() {
             );
             final polygon = await PolygonMaskProcessor().segment(photo, area);
             try {
-              final polygonIou = maskIou(polygon.mask, golden);
-              expect(polygonIou, closeTo(baseline, 1e-9));
+              final polygonMetrics = maskMetrics(polygon.mask, golden);
+              expect(polygonMetrics.iou, closeTo(baseline, 1e-9));
               try {
                 final result = await GrabCutProcessor().segment(photo, area);
                 try {
-                  final grabCutIou = maskIou(result.mask, golden);
-                  debugPrint(
-                    'GRABCUT_IOU $name polygon=$polygonIou grabCut=$grabCutIou',
-                  );
-                  for (var i = 0; i < result.mask.pixels.length; i++) {
-                    if (polygon.mask.pixels[i] == 0 &&
-                        result.mask.pixels[i] != 0) {
-                      fail('GrabCut escaped the selection at index $i.');
-                    }
-                  }
+                  final metrics = maskMetrics(result.mask, golden);
+                  _reportQuality(name, polygonMetrics, metrics: metrics);
+                  _expectWithinSelection(result.mask, polygon.mask);
                   if (!difficult) {
-                    expect(grabCutIou, greaterThan(polygonIou));
-                    expect(grabCutIou, greaterThanOrEqualTo(0.90));
+                    expect(metrics.iou, greaterThan(polygonMetrics.iou));
+                    expect(metrics.iou, greaterThanOrEqualTo(0.90));
                     expect(result.selectionNarrowed, isTrue);
                   }
                 } finally {
                   result.dispose();
                 }
               } on GrabCutFailure catch (error) {
-                debugPrint(
-                  'GRABCUT_IOU $name polygon=$polygonIou grabCut=0 failure=$error',
+                _reportQuality(
+                  name,
+                  polygonMetrics,
+                  failure: error,
+                  metrics: error == GrabCutFailure.emptyResult
+                      ? (
+                          iou: 0,
+                          foreground: 0,
+                          falseForeground: 0,
+                          missedForeground:
+                              polygonMetrics.foreground -
+                              polygonMetrics.falseForeground +
+                              polygonMetrics.missedForeground,
+                        )
+                      : null,
                 );
                 if (!difficult || error != GrabCutFailure.emptyResult) rethrow;
               }
@@ -106,35 +115,45 @@ void registerGrabCutTests() {
         );
       }
       // The channel also accepts the four documented labels when counts are adequate.
-      final response = await channel.invokeMapMethod<String, Object>(
-        'grabCutRgba',
-        {
-          'width': 4,
-          'height': 4,
-          'rgbaBytes': rgba,
-          'initialLabels': Uint8List.fromList([
-            1,
-            3,
-            1,
-            3,
-            1,
-            3,
-            0,
-            2,
-            0,
-            2,
-            0,
-            2,
-            0,
-            2,
-            0,
-            2,
-          ]),
-          'iterations': 1,
-        },
-      );
-      expect(response!['resultLabels'], hasLength(16));
-      expect(response['resultLabels'], everyElement(inInclusiveRange(0, 3)));
+      final hardLabels = Uint8List.fromList([
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+      ]);
+      final response = await channel
+          .invokeMapMethod<String, Object>('grabCutRgba', {
+            'width': 4,
+            'height': 4,
+            'rgbaBytes': rgba,
+            'initialLabels': hardLabels,
+            'iterations': 1,
+          });
+      final labels = response!['resultLabels'] as Uint8List;
+      expect(labels, hasLength(hardLabels.length));
+      expect(labels, everyElement(inInclusiveRange(0, 3)));
+      for (final (index, initial) in hardLabels.indexed) {
+        if (initial == 0 || initial == 1) {
+          expect(
+            labels[index],
+            initial,
+            reason: 'Definite label at pixel $index',
+          );
+        }
+      }
+      debugPrint('GRABCUT_HARD_LABELS verified background=5 foreground=3');
     });
   });
 
@@ -162,24 +181,45 @@ void registerGrabCutTests() {
               width.toDouble(),
               height / 2,
             );
-            final result = await GrabCutProcessor().segment(
+            final selection = _selection(photo, object);
+            final golden = rectangleMask(width, height, [object]);
+            final polygon = await PolygonMaskProcessor().segment(
               photo,
-              _selection(photo, object),
+              selection,
             );
             try {
-              final score = maskIou(
-                result.mask,
-                rectangleMask(width, height, [object]),
-              );
-              debugPrint(
-                'GRABCUT_IOU exif-$orientation polygon=1.0 grabCut=$score',
-              );
-              expect(score, greaterThanOrEqualTo(0.75));
-              expect(result.mask.pixels[2 * width + width - 3], 255);
-              expect(result.mask.pixels[2 * width + 2], 0);
-              expect(await path.readAsBytes(), bytes);
+              final polygonMetrics = maskMetrics(polygon.mask, golden);
+              expect(polygonMetrics.iou, 1.0);
+              try {
+                final result = await GrabCutProcessor().segment(
+                  photo,
+                  selection,
+                );
+                try {
+                  final metrics = maskMetrics(result.mask, golden);
+                  _reportQuality(
+                    'exif-$orientation',
+                    polygonMetrics,
+                    metrics: metrics,
+                  );
+                  _expectWithinSelection(result.mask, polygon.mask);
+                  expect(metrics.iou, greaterThanOrEqualTo(0.75));
+                  expect(result.mask.pixels[2 * width + width - 3], 255);
+                  expect(result.mask.pixels[2 * width + 2], 0);
+                  expect(await path.readAsBytes(), bytes);
+                } finally {
+                  result.dispose();
+                }
+              } on GrabCutFailure catch (error) {
+                _reportQuality(
+                  'exif-$orientation',
+                  polygonMetrics,
+                  failure: error,
+                );
+                rethrow;
+              }
             } finally {
-              result.dispose();
+              polygon.dispose();
             }
           } finally {
             photo.dispose();
@@ -192,55 +232,176 @@ void registerGrabCutTests() {
   }
 
   if (const bool.fromEnvironment('OPENCV_BENCHMARK')) {
-    testWidgets('reports GrabCut stage timings at three work sizes', (
-      tester,
-    ) async {
-      await tester.runAsync(
-        () => _withPhoto(
-          width: 1024,
-          height: 768,
-          objectRects: [const ui.Rect.fromLTRB(300, 200, 720, 560)],
-          run: (photo) async {
-            final area = _selection(
-              photo,
-              const ui.Rect.fromLTRB(180, 100, 840, 660),
-            );
-            final golden = rectangleMask(1024, 768, [
-              const ui.Rect.fromLTRB(300, 200, 720, 560),
-            ]);
-            final polygon = await PolygonMaskProcessor().segment(photo, area);
-            final polygonIou = maskIou(polygon.mask, golden);
-            polygon.dispose();
-            final processor = GrabCutProcessor();
-            debugPrint('GRABCUT_PSS_BEFORE');
-            await Future<void>.delayed(const Duration(seconds: 2));
-            for (final edge in [512, 768, 1024]) {
-              (await processor.segment(photo, area, longEdge: edge)).dispose();
-              for (final iterations in [1, 3, 5]) {
-                final result = await processor.segment(
-                  photo,
-                  area,
-                  longEdge: edge,
-                  iterations: iterations,
-                );
-                try {
-                  debugPrint(
-                    'GRABCUT_BENCH edge=$edge iterations=$iterations '
-                    'polygonIou=$polygonIou grabCutIou=${maskIou(result.mask, golden)} '
-                    'timings_us=${result.grabCutTimings}',
-                  );
-                } finally {
-                  result.dispose();
-                }
-              }
-            }
-            debugPrint('GRABCUT_PSS_AFTER');
-            await Future<void>.delayed(const Duration(seconds: 2));
-          },
-        ),
-      );
-    });
+    registerGrabCutBenchmark();
   }
+}
+
+void registerGrabCutBenchmark() {
+  testWidgets('measures GrabCut defaults and the work-size matrix', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => _withPhoto(
+        width: 1024,
+        height: 768,
+        objectRects: [const ui.Rect.fromLTRB(300, 200, 720, 560)],
+        run: (photo) async {
+          final area = _selection(
+            photo,
+            const ui.Rect.fromLTRB(180, 100, 840, 660),
+          );
+          final golden = rectangleMask(1024, 768, [
+            const ui.Rect.fromLTRB(300, 200, 720, 560),
+          ]);
+          final polygon = await PolygonMaskProcessor().segment(photo, area);
+          try {
+            await _measureMatrix(photo, area, golden, polygon.mask);
+          } finally {
+            polygon.dispose();
+          }
+        },
+      ),
+    );
+  });
+}
+
+Future<void> _measureMatrix(
+  PhotoPreview photo,
+  PolygonSelection area,
+  BinaryMask golden,
+  BinaryMask polygon,
+) async {
+  const defaults = (
+    GrabCutProcessor.defaultLongEdge,
+    GrabCutProcessor.defaultIterations,
+  );
+  const sampleCount = 3;
+  const combinations = [
+    defaults,
+    (512, 1),
+    (512, 3),
+    (512, 5),
+    (768, 1),
+    (768, 5),
+    (1024, 1),
+    (1024, 3),
+    (1024, 5),
+  ];
+  final processor = GrabCutProcessor();
+  final polygonIou = maskIou(polygon, golden);
+  debugPrint('GRABCUT_PSS_BEFORE');
+  await Future<void>.delayed(const Duration(seconds: 3));
+  final budget = Stopwatch()..start();
+  try {
+    for (final (edge, iterations) in combinations) {
+      if (budget.elapsed >= const Duration(minutes: 3)) {
+        debugPrint(
+          'GRABCUT_BENCH_SKIPPED edge=$edge iterations=$iterations reason=time_budget',
+        );
+        continue;
+      }
+      debugPrint('GRABCUT_BENCH_START edge=$edge iterations=$iterations');
+      (await processor.segment(
+        photo,
+        area,
+        longEdge: edge,
+        iterations: iterations,
+      )).dispose();
+      final samples = <GrabCutTimings>[];
+      final ious = <double>[];
+      for (var sample = 0; sample < sampleCount; sample++) {
+        if (budget.elapsed >= const Duration(minutes: 3)) break;
+        final result = await processor.segment(
+          photo,
+          area,
+          longEdge: edge,
+          iterations: iterations,
+        );
+        try {
+          _expectWithinSelection(result.mask, polygon);
+          final timings = result.grabCutTimings!;
+          final iou = maskIou(result.mask, golden);
+          samples.add(timings);
+          ious.add(iou);
+          debugPrint(
+            'GRABCUT_BENCH_SAMPLE ${jsonEncode({'edge': edge, 'iterations': iterations, 'sample': sample + 1, 'iou': iou, 'timings_us': _timingFields(timings)})}',
+          );
+        } finally {
+          result.dispose();
+        }
+      }
+      final fields = samples.map(_timingFields).toList();
+      debugPrint(
+        'GRABCUT_BENCH_RESULT ${jsonEncode({
+          'edge': edge,
+          'iterations': iterations,
+          'warmups': 1,
+          'samples': samples.length,
+          'polygon_iou': polygonIou,
+          if (samples.isNotEmpty) ...{
+            'iou': _stats(ious),
+            'timings_us': {
+              for (final key in fields.first.keys) key: _stats([for (final sample in fields) sample[key]!]),
+            },
+          },
+        })}',
+      );
+    }
+  } finally {
+    debugPrint('GRABCUT_PSS_AFTER');
+    await Future<void>.delayed(const Duration(seconds: 3));
+  }
+}
+
+Map<String, int> _timingFields(GrabCutTimings timings) => {
+  'initial': timings.initialMaskMicros,
+  'native': timings.nativeMicros,
+  'source': timings.sourceMaskMicros,
+  'preview': timings.previewMicros,
+  'total': timings.totalMicros,
+};
+
+Map<String, num> _stats(List<num> values) {
+  values.sort();
+  final mid = values.length ~/ 2;
+  return {
+    'min': values.first,
+    'median': values.length.isOdd
+        ? values[mid]
+        : (values[mid - 1] + values[mid]) / 2,
+    'max': values.last,
+  };
+}
+
+void _expectWithinSelection(BinaryMask result, BinaryMask polygon) {
+  expect((result.width, result.height), (polygon.width, polygon.height));
+  for (var i = 0; i < result.pixels.length; i++) {
+    if (polygon.pixels[i] == 0 && result.pixels[i] != 0) {
+      fail('GrabCut escaped the selection at index $i.');
+    }
+  }
+}
+
+void _reportQuality(
+  String name,
+  MaskMetrics polygon, {
+  MaskMetrics? metrics,
+  GrabCutFailure? failure,
+}) {
+  Map<String, num> fields(MaskMetrics m) => {
+    'iou': m.iou,
+    'foreground': m.foreground,
+    'false_foreground': m.falseForeground,
+    'missed_foreground': m.missedForeground,
+  };
+  debugPrint(
+    'GRABCUT_QUALITY ${jsonEncode({
+      'case': name,
+      'status': failure?.name ?? 'ok',
+      'polygon': fields(polygon),
+      if (metrics != null) ...{'grabcut': fields(metrics), 'iou_delta': metrics.iou - polygon.iou},
+    })}',
+  );
 }
 
 PolygonSelection _selection(PhotoPreview photo, ui.Rect rect) =>

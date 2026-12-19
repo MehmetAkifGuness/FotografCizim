@@ -18,16 +18,19 @@
 - Android test çalıştırıcısının 17 güvenlik senaryosu sahte komut çıktılarıyla PowerShell 7 ve Windows PowerShell 5.1'de doğrulandı. Geçici kopyada entegrasyon APK'sı derlendi ve `aapt` ile test kimliği, debug niteliği ve açılış etkinliği doğrulandı. Mevcut 89 Flutter testi geçti. Önceki altı OpenCV entegrasyon senaryosu mevcut. Bu doğrulamada fiziksel cihaz veya emülatörde test çalıştırılmadı.
 - İki temiz kaynak kopyasında debug ve yalnız ARM64 içeren release APK'lar ölçüldü. ARM64 release APK boyutu 15.383.772 bayttan 40.744.231 bayta çıktı. Standart Gradle yapılandırması OpenCV 4.13.0'ı çözümledi. [Bileşen boyutları ve Maven doğrulaması](ARCHITECTURE.md#temiz-kopyalarda-apk-boyutu).
 - GrabCut, Android OpenCV köprüsü ve mevcut Polygon Mask sonuç ekranıyla bütünleştirildi. Mevcut 89 Flutter testi korundu ve 21 yeni testle toplam 110 test geçti. Önceki 17 PowerShell güvenlik senaryosu iki PowerShell sürümünde geçti. Standart debug APK ve GrabCut entegrasyon testi hedefi derlendi. Ayrı test APK'sının geçici kimliği, debug niteliği ve açılış etkinliği `aapt` ile doğrulandı.
+- Kullanıcı onaylı Pixel 6 emülatöründe beş OpenCV ve yedi GrabCut senaryosu geçti. OpenCV 4.13.0 JNI, x86_64 üzerinde 16 KB sayfalı ortamda çalıştı. Altı sentetik örnekte GrabCut IoU 1,0000, yanlış ve kayıp ön plan sayıları sıfırdı. [Kalite sonuçları](ARCHITECTURE.md#kalite-ve-ölçüm).
+- Gerçek AVD adı yanıtında `OK` öncesinde boş bir satır geldiği için ilk güvenli ön kontrol kurulumu durdurdu. Çalıştırıcıya bu yanıt biçimi ve bir regresyon testi eklendi. AVD adı, seri ve paket kimliği denetimleri aynen uygulandı.
+- Aynı izole emülatörde ayrı benchmark APK'sıyla dokuz kombinasyonun her birinde bir ısınma ve üç ölçüm tamamlandı. Varsayılan 768/3 için medyan toplam 2399,0 ms. İşlemler öncesinde, sırasında ve sonrasında yaklaşık PSS örnekleri alındı. 111 Flutter testi ve 18 güvenlik senaryosu geçti. [Süre ve bellek](ARCHITECTURE.md#kalite-ve-ölçüm).
 
 ## Mevcut görev
 
-Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. Sentetik Polygon Mask IoU değerleri otomatik testlerde doğrulandı. GrabCut JNI, IoU, süre ve bellek ölçümleri için gerçek emülatör koşusu bekliyor. [Maske sözleşmesi ve ölçüm protokolü](ARCHITECTURE.md#grabcut).
+Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. GrabCut JNI, sentetik kalite ve performans ölçümleri Pixel 6 emülatöründe tamamlandı. Geçici 768 piksel ve 3 iterasyon varsayılanı sürüyor. [Maske sözleşmesi ve ölçümler](ARCHITECTURE.md#grabcut).
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
-- Kullanıcı onaylı izole emülatörde GrabCut JNI doğrulaması ve performans ölçümü. Fiziksel cihazda GrabCut kabulü ve varsayılan çalışma boyutu ile iterasyonun farklı görüntülerde değerlendirilmesi.
-- OpenCV'nin 16 KB sayfalı Android ortamında çalışma zamanını doğrulamak ve kalıcı uygulama kimliğini yayın öncesi seçmek.
+- Fiziksel cihazda GrabCut kabulü ve varsayılan çalışma boyutu ile iterasyonun farklı görüntülerde değerlendirilmesi.
+- OpenCV için 16 KB çalışma zamanı x86_64 emülatöründe doğrulandı. Fiziksel ARM64 doğrulaması ve yayın kimliği seçimi açık.
 
 ## Tespit edilen sorunlar
 
@@ -45,4 +48,4 @@ Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_
 
 ## Sonraki adım
 
-Kullanıcı onaylı izole emülatörde GrabCut doğrulaması yapmak. Fiziksel fotoğraf kabulü ve 16 KB çalışma zamanı doğrulaması açık.
+Fiziksel fotoğraf kabulü, ARM64 performansı ve 16 KB ARM64 çalışma zamanı doğrulaması açık.

@@ -104,9 +104,50 @@ EXIF köşeleri, kenar boşlukları ve dönüşüm sınırları sentetik testler
 
 ### Kalite ve ölçüm
 
-Sentetik referans maskelerine karşı ölçülen Polygon Mask IoU değerleri düz nesnede **0,7143**, geniş seçimde **0,2871**, düzensiz nesnede **0,2207**, benzer renklerde **0,2871**. GrabCut IoU ve süreleri için doğrulanmış izole emülatör koşusu bekliyor. Native senaryolar kontrast nesnelerde IoU artışını, benzer renkli örneğin sonucunu, EXIF 2 ve 6 hizasını ve geçersiz girişlerin reddini kapsar.
+Onaylı `Pixel_6` emülatöründe Android 17 (API 37), x86_64 ve 16 KB sayfa boyutuyla beş OpenCV ve yedi GrabCut senaryosu geçti. JNI, OpenCV 4.13.0 sürümünü döndürdü. GrabCut bütün kalite örneklerinde seçim içinde kaldı. Native etiket testinde beş kesin arka plan ve üç kesin ön plan pikseli korundu. Tam ön plan, yetersiz örnek ve geçersiz girdi kontrollü hatalar verdi.
 
-İsteğe bağlı benchmark, 512, 768 ve 1024 uzun kenarda bir ısınmanın ardından 1, 3 ve 5 iterasyon için birer ölçüm alacak şekilde hazırlandı. Başlangıç maskesi, native GrabCut, kaynak maskesine dönüş, önizleme, uçtan uca süre ve IoU loglanır. Yaklaşık süreç PSS ölçümü için `GRABCUT_PSS_BEFORE` ve `GRABCUT_PSS_AFTER` işaretleri bulunur. [Güvenli emülatör prosedürü](../README.md#android-entegrasyon-testi).
+| Sentetik örnek | Polygon IoU | GrabCut IoU | IoU farkı | Polygon ön plan / yanlış / kayıp | GrabCut ön plan / yanlış / kayıp |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Düz nesne | 0,7143 | 1,0000 | +0,2857 | 672 / 192 / 0 | 480 / 0 / 0 |
+| Geniş seçim | 0,2871 | 1,0000 | +0,7129 | 1672 / 1192 / 0 | 480 / 0 / 0 |
+| Düzensiz şekil | 0,2207 | 1,0000 | +0,7793 | 1672 / 1303 / 0 | 369 / 0 / 0 |
+| Benzer renkler | 0,2871 | 1,0000 | +0,7129 | 1672 / 1192 / 0 | 480 / 0 / 0 |
+| EXIF 2 | 1,0000 | 1,0000 | 0,0000 | 128 / 0 / 0 | 128 / 0 / 0 |
+| EXIF 6 | 1,0000 | 1,0000 | 0,0000 | 128 / 0 / 0 | 128 / 0 / 0 |
+
+Yanlış, referansın dışında kalan ön planı gösterir. Kayıp, referans ön planının arka plan olarak işaretlenen pikselleridir. Benzer renkli örnek sabit ve birbirine çok yakın iki renkten oluşur. Bu sonuçlar doğal fotoğraf doğruluğuna genellenemez.
+
+`GRABCUT_BENCHMARK_ONLY=true` ile derlenen ayrı test APK'sı önce 768 piksel ve 3 iterasyonu, ardından 512, 768 ve 1024 uzun kenarın 1, 3 ve 5 iterasyon kombinasyonlarını ölçer. Her kombinasyon için bir ısınma ve üç ölçüm hedeflenir. İşlem grupları üç dakikalık bütçe içinde başlatılır. Başlangıç maskesi, native GrabCut, kaynak boyutuna dönüş, önizleme, toplam ve IoU ayrı kaydedilir. [Güvenli emülatör prosedürü](../README.md#android-entegrasyon-testi).
+
+Ölçüm, dört konuk işlemci ve yaklaşık 2 GiB konuk RAM ile çalışan x86_64 emülatöründe debug APK ile yapıldı. Bütün kombinasyonlarda aynı 1024 × 768 sentetik kaynak ve seçim kullanıldı. Varsayılan 768/3 ilk ölçüldü. Dokuz kombinasyonun her birinde bir ısınma ve üç ölçüm tamamlandı. Polygon Mask referans IoU'su 0,4091, 27 GrabCut ölçümünün IoU'su 1,0000.
+
+Süreler milisaniye cinsinden minimum / medyan / maksimum sırasındadır. Native sütunu `Imgproc.grabCut` çağrısını ölçer. Toplam, piksel çıkarımı ve platform aktarımı dahil uçtan uca süredir.
+
+| Uzun kenar | İterasyon | Başlangıç maskesi | Native | Kaynak maskesi | Önizleme | Toplam | IoU |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 | 1 | 29,4 / 35,9 / 59,3 | 235,7 / 255,0 / 260,8 | 23,6 / 73,6 / 110,6 | 70,4 / 88,5 / 99,7 | 559,4 / 636,2 / 683,4 | 1,0000 |
+| 512 | 3 | 6,7 / 16,4 / 18,4 | 456,8 / 590,1 / 689,2 | 38,8 / 43,5 / 111,5 | 90,0 / 103,9 / 144,6 | 861,5 / 936,1 / 1.100,8 | 1,0000 |
+| 512 | 5 | 10,4 / 13,8 / 14,0 | 880,4 / 959,0 / 960,9 | 24,6 / 26,6 / 30,0 | 69,2 / 75,1 / 103,3 | 1.124,9 / 1.241,6 / 1.263,0 | 1,0000 |
+| 768 | 1 | 9,0 / 10,9 / 16,5 | 923,1 / 927,1 / 949,2 | 38,1 / 67,2 / 82,9 | 99,0 / 131,9 / 132,6 | 1.266,7 / 1.301,7 / 1.312,5 | 1,0000 |
+| 768 | 3 | 22,0 / 33,7 / 60,4 | 1.706,8 / 1.968,3 / 2.311,3 | 46,4 / 87,2 / 90,2 | 85,8 / 94,5 / 97,4 | 2.102,3 / 2.399,0 / 2.698,0 | 1,0000 |
+| 768 | 5 | 22,1 / 26,6 / 49,0 | 1.943,0 / 2.153,0 / 2.166,5 | 22,9 / 31,3 / 37,5 | 82,5 / 95,9 / 112,6 | 2.214,4 / 2.589,1 / 2.592,0 | 1,0000 |
+| 1024 | 1 | 22,4 / 28,3 / 42,6 | 1.746,9 / 1.862,6 / 1.922,8 | 44,3 / 44,4 / 51,2 | 79,4 / 105,3 / 120,6 | 2.098,3 / 2.282,0 / 2.302,9 | 1,0000 |
+| 1024 | 3 | 5,4 / 5,7 / 24,1 | 975,8 / 1.091,9 / 3.484,4 | 12,4 / 15,9 / 23,8 | 29,4 / 41,5 / 46,5 | 1.125,4 / 1.227,1 / 3.793,3 | 1,0000 |
+| 1024 | 5 | 4,7 / 6,2 / 8,4 | 1.156,4 / 1.163,1 / 1.307,0 | 14,2 / 17,9 / 18,0 | 32,8 / 37,4 / 52,6 | 1.281,5 / 1.303,3 / 1.466,7 | 1,0000 |
+
+512 pikselde iterasyonla medyan süre arttı. 1024 pikselde bu ilişki düzenli değildi. 1024/3'ün toplam süre aralığı 1125,4–3793,3 ms. Bu koşu, ayarların genel sıralamasını belirlemek için yeterli değil. En kısa medyan 512/1'de 636,2 ms. Varsayılan 768/3'ün medyanı 2399,0 ms. Tek sentetik görüntü ve emülatör ölçümüyle varsayılanı 768/3 olarak korumak önerilir.
+
+#### Bellek
+
+`adb dumpsys meminfo` ile test sürecinden yaklaşık iki ila üç saniyede bir PSS örneği alındı. İlk örnek sentetik fotoğraf ve Polygon Mask hazırlanıp ilk GrabCut çağrısı başlamadan alındı. Son üç örnek GrabCut matrisi tamamlandıktan sonra alındı. Değerler KiB cinsinden minimum / medyan / maksimum sırasındadır. [Android bellek ölçümü](https://developer.android.com/tools/dumpsys#meminfo).
+
+| Aşama | Örnek | Toplam PSS | Native heap PSS |
+| --- | ---: | ---: | ---: |
+| Önce | 1 | 184.738 / 184.738 / 184.738 | 26.204 / 26.204 / 26.204 |
+| İşlem sırasında | 27 | 194.818 / 231.349 / 371.501 | 29.520 / 55.780 / 205.872 |
+| Sonra | 3 | 193.261 / 199.402 / 206.198 | 37.076 / 43.460 / 43.468 |
+
+En yüksek **örneklenen** toplam PSS 1024/3 sırasında 371.501 KiB. Sürekli izleme yapılmadığından gerçek tepe bilinmiyor. Son üç örnekte toplam PSS 206.198 → 199.402 → 193.261 KiB, native heap PSS 43.460 → 43.468 → 37.076 KiB olarak düştü. İşlemler boyunca PSS dalgalandı. Bu kısa koşuda sürekli büyüme gözlenmedi. Native çağrı tamamlanmadan önce `Mat` nesneleri Kotlin `finally` bloklarında bırakılır. PSS düşüşü geçici tahsislerin azaldığıyla uyumludur. Uzun süreli sızıntı profili ve fiziksel ARM64 performansı açık.
 
 ## Android OpenCV prototipi
 

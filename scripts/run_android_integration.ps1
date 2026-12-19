@@ -139,7 +139,7 @@ function Invoke-AndroidIntegration {
             throw 'The selected target could not be verified as a connected Android emulator.'
         }
         $avd = Invoke-AndroidTestCommand $adb ($device + @('emu', 'avd', 'name'))
-        if ($avd -cnotmatch ('\A' + [regex]::Escape($ExpectedAvd) + '\r?\nOK\z')) {
+        if ($avd -cnotmatch ('\A' + [regex]::Escape($ExpectedAvd) + '(?:\r?\n){1,2}OK\z')) {
             throw 'The emulator does not report the expected AVD name.'
         }
         $user = Invoke-AndroidTestCommand $adb ($device + @('shell', 'am', 'get-current-user'))

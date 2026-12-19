@@ -133,6 +133,13 @@ android {
     }
     Write-Output 'PASS valid preflight only'
 
+    $script:avd = "Isolated_Test`n`nOK"
+    $result = Invoke-AndroidIntegration @parameters
+    if ($result -notlike 'Preflight passed*' -or $script:drives.Count) {
+        throw 'An empty line before the emulator console OK must preserve preflight.'
+    }
+    Write-Output 'PASS emulator console permits one blank line before OK'
+
     $script:installed = "package:$testId.sibling"
     $result = Invoke-AndroidIntegration @parameters
     if ($result -notlike 'Preflight passed*' -or $script:drives.Count) {

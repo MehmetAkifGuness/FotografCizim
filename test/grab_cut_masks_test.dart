@@ -8,6 +8,17 @@ import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_ra
 import 'support/grab_cut_fixtures.dart';
 
 void main() {
+  test('reports foreground, false foreground, missed foreground and IoU', () {
+    final result = _mask(2, 2, (x, _) => x == 0 ? 255 : 0);
+    final reference = _mask(2, 2, (_, y) => y == 0 ? 255 : 0);
+    expect(maskMetrics(result, reference), (
+      iou: 1 / 3,
+      foreground: 2,
+      falseForeground: 1,
+      missedForeground: 1,
+    ));
+  });
+
   test(
     'matches the known Polygon Mask IoU for the native quality fixtures',
     () {

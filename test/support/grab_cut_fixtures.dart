@@ -51,17 +51,35 @@ BinaryMask rectangleMask(int width, int height, List<ui.Rect> rectangles) =>
           : 0,
     );
 
-double maskIou(BinaryMask result, BinaryMask golden) {
+typedef MaskMetrics = ({
+  double iou,
+  int foreground,
+  int falseForeground,
+  int missedForeground,
+});
+
+double maskIou(BinaryMask result, BinaryMask golden) =>
+    maskMetrics(result, golden).iou;
+
+MaskMetrics maskMetrics(BinaryMask result, BinaryMask golden) {
   if (result.width != golden.width || result.height != golden.height) {
     throw ArgumentError('IoU masks must have matching dimensions.');
   }
   var intersection = 0;
-  var union = 0;
+  var falseForeground = 0;
+  var missedForeground = 0;
   for (var i = 0; i < golden.pixels.length; i++) {
     final a = result.pixels[i] == 255;
     final b = golden.pixels[i] == 255;
     if (a && b) intersection++;
-    if (a || b) union++;
+    if (a && !b) falseForeground++;
+    if (!a && b) missedForeground++;
   }
-  return union == 0 ? 1 : intersection / union;
+  final union = intersection + falseForeground + missedForeground;
+  return (
+    iou: union == 0 ? 1 : intersection / union,
+    foreground: intersection + falseForeground,
+    falseForeground: falseForeground,
+    missedForeground: missedForeground,
+  );
 }
