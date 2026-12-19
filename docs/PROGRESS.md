@@ -34,6 +34,8 @@ OneDrive altındaki önceki çalışma konumu Windows Denetimli Klasör Erişimi
 
 Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_RESTRICTED` ile reddedildi. Kullanıcının kurulum onayından sonra yeniden deneme başarılı oldu. Önceki kamera ve galeri kabul senaryoları bu denemede çalıştırılmadı.
 
+OpenCV doğrulamasında Flutter 3.41.3, APK'sı henüz üretilmemiş geçici çalışma kopyası için test kapanışında Android `namespace` değerini kullandı. Android paket kayıtları, ilk testin geçici APK ile çalıştığını ve kapanışta önceden kurulu ana `com.example.fotograf_cizim` paketini kaldırdığını gösterdi. İkinci çalıştırmanın kapanışında, APK dosyasından okunan geçici paket kaldırıldı. Fiziksel test adımlarına önceden debug APK üretme ve paket adını doğrulama eklendi.
+
 ## Sonraki adım
 
 Fiziksel Android fotoğraf kabul kontrollerini tamamlamak. Sonraki ayrıştırma yönteminde aynı yönü düzeltilmiş kaynak piksel uzayını korumak.

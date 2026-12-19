@@ -42,14 +42,19 @@ Kaynak maske en fazla 32 milyon piksel için üretilir. Ayrıştırma sonucu, ö
 
 Kotlin köprüsü gerçek JNI sürümünü ve sentetik RGBA verisinin renk, EXIF ve maske sonuçlarını doğrular. Uygulamanın Polygon Mask akışı bu köprüye bağlı değildir. [Veri sözleşmesi, lisanslar, APK ve ölçümler](docs/ARCHITECTURE.md#android-opencv-prototipi).
 
-Bağlı Android cihazda smoke testi ve isteğe bağlı süre ölçümü:
+Fiziksel cihazda çalıştırmadan önce ayrı bir çalışma kopyasında geçici bir Android `applicationId` belirleyin (örneğin `com.example.fotograf_cizim.opencvsmoke`). Bu kopyada önce bir debug APK üretin. Android SDK Build Tools içindeki `aapt` ile APK'nın paket adını kontrol edin.
+
+```sh
+flutter build apk --debug
+aapt dump badging build/app/outputs/flutter-apk/app-debug.apk
+```
+
+`package: name` geçici kimlikle eşleştiğinde aynı kopyada smoke testini çalıştırın. Flutter 3.41.3, APK hazır olmadan açılan testin kapanışında Android `namespace` değerine göre paket kaldırabilir. Derleme çıktısı temizlendikten sonra paket kontrolünü tekrarlayın.
 
 ```sh
 flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği>
 flutter test integration_test/opencv_bridge_test.dart -d <cihaz-kimliği> --dart-define=OPENCV_BENCHMARK=true
 ```
-
-Bu komutlar çalışma kopyasının Android uygulama kimliğini cihaza kurar. Cihazdaki mevcut uygulamayı korumak için testi ayrı çalışma kopyasında geçici bir `applicationId` ile çalıştırın.
 
 ## Android cihaz kabul kontrolü
 
