@@ -9,6 +9,7 @@ import org.opencv.android.OpenCVLoader
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.Rect
 import org.opencv.core.Scalar
 import org.opencv.imgproc.Imgproc
 
@@ -43,6 +44,7 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
                     val started = SystemClock.elapsedRealtimeNanos()
                     probe(call.arguments) + ("nativeMicros" to elapsedMicros(started))
                 }
+                "grabCutRgba" -> grabCut(call.arguments)
                 else -> {
                     result.notImplemented()
                     return
@@ -50,6 +52,9 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
             }
         } catch (error: InvalidInput) {
             result.error("invalid_input", error.message, null)
+            return
+        } catch (error: InsufficientSamples) {
+            result.error(error.code, "Not enough GrabCut samples.", null)
             return
         } catch (_: OpenCvUnavailable) {
             result.error("opencv_unavailable", "Could not initialize native OpenCV.", null)
@@ -83,6 +88,73 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
         return loadedVersion
     }
 
+    private fun grabCut(arguments: Any?): Map<String, Any> {
+        val args = arguments as? Map<*, *>
+        val width = args?.get("width") as? Int
+        val height = args?.get("height") as? Int
+        val rgba = args?.get("rgbaBytes") as? ByteArray
+        val initial = args?.get("initialLabels") as? ByteArray
+        val iterations = args?.get("iterations") as? Int
+        if (width == null || height == null || width !in 1..1024 || height !in 1..1024 ||
+            iterations == null || iterations !in 1..5 || rgba == null || initial == null ||
+            rgba.size.toLong() != width.toLong() * height * 4 || initial.size != width * height
+        ) {
+            throw InvalidInput("Invalid GrabCut dimensions, byte counts or iterations.")
+        }
+        var foreground = 0
+        for (index in initial.indices) {
+            val label = initial[index].toInt()
+            if (label !in Imgproc.GC_BGD..Imgproc.GC_PR_FGD ||
+                (rgba[index * 4 + 3] == 0.toByte() && label != Imgproc.GC_BGD)
+            ) {
+                throw InvalidInput("Invalid GrabCut label for the input pixel.")
+            }
+            if (label == Imgproc.GC_FGD || label == Imgproc.GC_PR_FGD) foreground++
+        }
+        if (foreground < 5) throw InsufficientSamples("insufficient_foreground")
+        if (initial.size - foreground < 5) throw InsufficientSamples("insufficient_background")
+
+        requireOpenCv()
+        val mats = ArrayList<Mat>(4)
+        try {
+            val bgr = Mat().also(mats::add)
+            rgbaToBgr(width, height, rgba, bgr)
+            val labels = Mat(height, width, CvType.CV_8UC1).also(mats::add)
+            check(labels.put(0, 0, initial) == initial.size)
+            val backgroundModel = Mat().also(mats::add)
+            val foregroundModel = Mat().also(mats::add)
+            val started = SystemClock.elapsedRealtimeNanos()
+            Imgproc.grabCut(
+                bgr, labels, Rect(), backgroundModel, foregroundModel,
+                iterations, Imgproc.GC_INIT_WITH_MASK,
+            )
+            val nativeMicros = elapsedMicros(started)
+            check(labels.rows() == height && labels.cols() == width && labels.type() == CvType.CV_8UC1)
+            val output = ByteArray(initial.size)
+            check(labels.get(0, 0, output) == output.size)
+            check(output.all { it.toInt() in Imgproc.GC_BGD..Imgproc.GC_PR_FGD })
+            return mapOf(
+                "width" to width,
+                "height" to height,
+                "resultLabels" to output,
+                "nativeMicros" to nativeMicros,
+            )
+        } finally {
+            for (mat in mats.asReversed()) mat.release()
+        }
+    }
+
+    private fun rgbaToBgr(width: Int, height: Int, rgbaBytes: ByteArray, bgr: Mat) {
+        val rgba = Mat(height, width, CvType.CV_8UC4)
+        try {
+            check(rgba.put(0, 0, rgbaBytes) == rgbaBytes.size)
+            Imgproc.cvtColor(rgba, bgr, Imgproc.COLOR_RGBA2BGR)
+            check(bgr.rows() == height && bgr.cols() == width && bgr.type() == CvType.CV_8UC3)
+        } finally {
+            rgba.release()
+        }
+    }
+
     private fun probe(arguments: Any?): Map<String, Any> {
         val args = arguments as? Map<*, *>
         val width = args?.get("width") as? Int
@@ -98,14 +170,7 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
         val colorStarted = SystemClock.elapsedRealtimeNanos()
         val bgr = Mat()
         try {
-            val rgba = Mat(height, width, CvType.CV_8UC4)
-            try {
-                check(rgba.put(0, 0, rgbaBytes) == rgbaBytes.size)
-                Imgproc.cvtColor(rgba, bgr, Imgproc.COLOR_RGBA2BGR)
-                check(bgr.rows() == height && bgr.cols() == width && bgr.type() == CvType.CV_8UC3)
-            } finally {
-                rgba.release()
-            }
+            rgbaToBgr(width, height, rgbaBytes, bgr)
             val matColorMicros = elapsedMicros(colorStarted)
 
             val maskStarted = SystemClock.elapsedRealtimeNanos()
@@ -144,5 +209,6 @@ internal class OpenCvBridge(messenger: BinaryMessenger) {
     private fun elapsedMicros(started: Long) = (SystemClock.elapsedRealtimeNanos() - started) / 1_000
 
     private class InvalidInput(message: String) : IllegalArgumentException(message)
+    private class InsufficientSamples(val code: String) : IllegalArgumentException()
     private class OpenCvUnavailable : IllegalStateException()
 }

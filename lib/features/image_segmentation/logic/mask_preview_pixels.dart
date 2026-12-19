@@ -1,6 +1,10 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'polygon_mask_rasterizer.dart';
+
+int nearestPixelIndex(int index, int sourceExtent, int destinationExtent) =>
+    ((2 * index + 1) * sourceExtent) ~/ (2 * destinationExtent);
 
 /// Nearest-neighbor lookup at the centers of the actual preview pixels.
 Uint8List maskForPreview(BinaryMask mask, int width, int height) {
@@ -9,17 +13,45 @@ Uint8List maskForPreview(BinaryMask mask, int width, int height) {
 
   final columns = Int32List(width);
   for (var x = 0; x < width; x++) {
-    columns[x] = ((2 * x + 1) * mask.width) ~/ (2 * width);
+    columns[x] = nearestPixelIndex(x, mask.width, width);
   }
   final resized = Uint8List(width * height);
   for (var y = 0; y < height; y++) {
-    final sourceRow = ((2 * y + 1) * mask.height) ~/ (2 * height) * mask.width;
+    final sourceRow = nearestPixelIndex(y, mask.height, height) * mask.width;
     final destinationRow = y * width;
     for (var x = 0; x < width; x++) {
       resized[destinationRow + x] = mask.pixels[sourceRow + columns[x]];
     }
   }
   return resized;
+}
+
+Future<ui.Image> decodeMaskedPreview(
+  Uint8List rgba,
+  int width,
+  int height,
+) async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(rgba);
+  try {
+    final descriptor = ui.ImageDescriptor.raw(
+      buffer,
+      width: width,
+      height: height,
+      pixelFormat: ui.PixelFormat.rgba8888,
+    );
+    try {
+      final codec = await descriptor.instantiateCodec();
+      try {
+        return (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+    } finally {
+      descriptor.dispose();
+    }
+  } finally {
+    buffer.dispose();
+  }
 }
 
 /// Preserves all premultiplied RGBA bytes for foreground pixels.

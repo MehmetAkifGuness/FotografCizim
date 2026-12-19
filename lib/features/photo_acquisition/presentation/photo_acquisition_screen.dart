@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../../area_selection/models/polygon_selection.dart';
 import '../../area_selection/presentation/area_selection_screen.dart';
+import '../../image_segmentation/logic/grab_cut_processor.dart';
 import '../../image_segmentation/logic/polygon_mask_processor.dart';
+import '../../image_segmentation/logic/segmentation_result.dart';
 import '../../image_segmentation/presentation/polygon_mask_screen.dart';
 import '../data/photo_acquisition_service.dart';
 import 'photo_preview.dart';
@@ -23,6 +25,7 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
   PhotoPreview? _preview;
   PolygonSelection? _selection;
   final _maskProcessor = PolygonMaskProcessor();
+  final _grabCutProcessor = GrabCutProcessor();
   bool _photoToolOpen = false;
   String? _pendingMessage;
   ({String text, bool isError})? _feedback;
@@ -117,14 +120,16 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
     }
   }
 
-  Future<void> _openPolygonMask() async {
+  Future<void> _openSegmentation(SegmentationMethod method) async {
     final selection = _selection;
     if (selection == null) return;
     await _openPhotoTool<void>(
-      (photo) => PolygonMaskScreen(
+      (photo) => SegmentationScreen(
         photo: photo,
         selection: selection,
         segment: _maskProcessor.segment,
+        grabCut: _grabCutProcessor.segment,
+        initialMethod: method,
       ),
     );
   }
@@ -218,9 +223,27 @@ class _PhotoAcquisitionScreenState extends State<PhotoAcquisitionScreen> {
                         const Text('Alan seçildi', textAlign: TextAlign.center),
                         const SizedBox(height: 8),
                         FilledButton.icon(
-                          onPressed: _isBusy ? null : _openPolygonMask,
+                          onPressed: _isBusy
+                              ? null
+                              : () => _openSegmentation(
+                                  SegmentationMethod.polygonMask,
+                                ),
                           icon: const Icon(Icons.layers_outlined),
-                          label: const Text('Alanı Ayır'),
+                          label: const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Alanı Ayır'),
+                              Text('Polygon Mask'),
+                            ],
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: _isBusy
+                              ? null
+                              : () => _openSegmentation(
+                                  SegmentationMethod.grabCut,
+                                ),
+                          child: const Text('GrabCut'),
                         ),
                       ],
                       const SizedBox(height: 12),

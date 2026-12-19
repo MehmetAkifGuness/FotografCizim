@@ -17,15 +17,16 @@
 - Android 13 `arm64-v8a` telefonda geçici test paketiyle altı entegrasyon testi geçti. JNI 4.13.0 sürümünü, beklenen örnek maskeyi ve BGR köşelerini döndürdü. Native girdi denetimi, sentetik EXIF 2 ve 6, kaynak baytlarının korunması ve straight RGBA doğrulandı. Üç çözünürlükte [performans ölçümü](ARCHITECTURE.md#fiziksel-android-ölçümleri) alındı.
 - Android test çalıştırıcısının 17 güvenlik senaryosu sahte komut çıktılarıyla PowerShell 7 ve Windows PowerShell 5.1'de doğrulandı. Geçici kopyada entegrasyon APK'sı derlendi ve `aapt` ile test kimliği, debug niteliği ve açılış etkinliği doğrulandı. Mevcut 89 Flutter testi geçti. Önceki altı OpenCV entegrasyon senaryosu mevcut. Bu doğrulamada fiziksel cihaz veya emülatörde test çalıştırılmadı.
 - İki temiz kaynak kopyasında debug ve yalnız ARM64 içeren release APK'lar ölçüldü. ARM64 release APK boyutu 15.383.772 bayttan 40.744.231 bayta çıktı. Standart Gradle yapılandırması OpenCV 4.13.0'ı çözümledi. [Bileşen boyutları ve Maven doğrulaması](ARCHITECTURE.md#temiz-kopyalarda-apk-boyutu).
+- GrabCut, Android OpenCV köprüsü ve mevcut Polygon Mask sonuç ekranıyla bütünleştirildi. Mevcut 89 Flutter testi korundu ve 21 yeni testle toplam 110 test geçti. Önceki 17 PowerShell güvenlik senaryosu iki PowerShell sürümünde geçti. Standart debug APK ve GrabCut entegrasyon testi hedefi derlendi. Ayrı test APK'sının geçici kimliği, debug niteliği ve açılış etkinliği `aapt` ile doğrulandı.
 
 ## Mevcut görev
 
-Polygon Mask kaynak boyutlu ikili maske ve şeffaf ayrıştırma önizlemesi üretiyor. OpenCV köprüsü, mevcut akıştan bağımsız Android doğrulama prototipidir. Fotoğraf alma modülünün önceki fiziksel kabul kapsamı yalnızca açılış ve iptal denemeleriyle sınırlı.
+Polygon Mask ve GrabCut aynı fotoğraf ve seçimden kaynak boyutlu ikili maske ile şeffaf önizleme üretiyor. Sentetik Polygon Mask IoU değerleri otomatik testlerde doğrulandı. GrabCut JNI, IoU, süre ve bellek ölçümleri için gerçek emülatör koşusu bekliyor. [Maske sözleşmesi ve ölçüm protokolü](ARCHITECTURE.md#grabcut).
 
 ## Bekleyen görevler
 
 - Fiziksel Android cihazda fotoğraf çekip onaylama, galeriden güvenli bir görsel seçme, dikey/yatay ve büyük görseller, EXIF yönü ve aynalama, mevcut önizlemeyi koruyarak iptal, fotoğraf değiştirme/kaldırma ve seri dokunuşlar bekliyor. Fiziksel telefonda süreç sonlandırma sonrası kurtarma da bekliyor. [Cihaz kabul adımları](../README.md#android-cihaz-kabul-kontrolü).
-- V0.1 için GrabCut ve yöntemler arası geri dönüş. Örnekleme, nokta ve maske boyutu sınırlarının farklı cihazlarda değerlendirilmesi.
+- Kullanıcı onaylı izole emülatörde GrabCut JNI doğrulaması ve performans ölçümü. Fiziksel cihazda GrabCut kabulü ve varsayılan çalışma boyutu ile iterasyonun farklı görüntülerde değerlendirilmesi.
 - OpenCV'nin 16 KB sayfalı Android ortamında çalışma zamanını doğrulamak ve kalıcı uygulama kimliğini yayın öncesi seçmek.
 
 ## Tespit edilen sorunlar
@@ -44,4 +45,4 @@ Android 13 telefonda geçici test APK'sının ilk kurulumu `INSTALL_FAILED_USER_
 
 ## Sonraki adım
 
-Fiziksel Android fotoğraf kabul kontrollerini tamamlamak. Sonraki ayrıştırma yönteminde aynı yönü düzeltilmiş kaynak piksel uzayını korumak.
+Kullanıcı onaylı izole emülatörde GrabCut doğrulaması yapmak. Fiziksel fotoğraf kabulü ve 16 KB çalışma zamanı doğrulaması açık.

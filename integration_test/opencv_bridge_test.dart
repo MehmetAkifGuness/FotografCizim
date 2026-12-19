@@ -10,6 +10,7 @@ import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_pre
 import 'package:integration_test/integration_test.dart';
 
 import '../test/support/oriented_jpeg.dart';
+import 'grab_cut_cases.dart';
 
 const _bridge = OpenCvBridge();
 const _benchmark = bool.fromEnvironment('OPENCV_BENCHMARK');
@@ -228,6 +229,7 @@ void main() {
       });
     });
   }
+  registerGrabCutTests();
 }
 
 Map<String, num> _stats(List<int> micros) {

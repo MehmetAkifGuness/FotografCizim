@@ -433,19 +433,23 @@ void main() {
       await tester.pumpWidget(PhotoDrawingApp(photoService: service));
       await tester.pumpAndSettle();
       final segment = find.text('Alanı Ayır');
+      final grabCut = find.widgetWithText(OutlinedButton, 'GrabCut');
       expect(segment, findsNothing);
+      expect(grabCut, findsNothing);
       await _waitFor(
         tester,
         () => tester.tap(gallery),
         () => preview.evaluate().isNotEmpty,
       );
       expect(segment, findsNothing);
+      expect(grabCut, findsNothing);
 
       await _enterAreaEditor(tester);
       final points = await _drawArea(tester);
       await tester.tap(find.text('Seçimi Onayla'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(segment);
+      expect(grabCut, findsOneWidget);
 
       final resultImage = find.descendant(
         of: find.byType(PolygonMaskScreen),

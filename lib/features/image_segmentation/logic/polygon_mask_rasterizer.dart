@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Size;
+
+import '../../area_selection/models/polygon_selection.dart';
 
 enum PolygonMaskFailure implements Exception {
   invalidDimensions,
@@ -20,11 +23,50 @@ final class BinaryMask {
   final int width;
   final int height;
   final Uint8List pixels;
+
+  /// Builds a mask in a private buffer, validating every generated pixel.
+  factory BinaryMask.generate({
+    required int width,
+    required int height,
+    required int Function(int x, int y) pixelAt,
+  }) {
+    PolygonMaskRasterizer.checkSize(width, height);
+    final pixels = Uint8List(width * height);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final value = pixelAt(x, y);
+        if (value != background && value != foreground) {
+          throw ArgumentError.value(value, 'pixel', 'Expected 0 or 255');
+        }
+        pixels[y * width + x] = value;
+      }
+    }
+    return BinaryMask._(width, height, pixels);
+  }
 }
+
+typedef PolygonMaskInput = ({int width, int height, Float64List coordinates});
 
 /// Rasterizes a validated simple polygon using the even-odd scanline rule.
 abstract final class PolygonMaskRasterizer {
   static const maxSourcePixels = 32000000;
+
+  static PolygonMaskInput inputFor(Size size, PolygonSelection selection) {
+    if (!size.isFinite) throw PolygonMaskFailure.invalidDimensions;
+    final width = size.width.toInt();
+    final height = size.height.toInt();
+    if (width != size.width || height != size.height) {
+      throw PolygonMaskFailure.invalidDimensions;
+    }
+    checkSize(width, height);
+    if (selection.sourceSize != size) throw PolygonMaskFailure.invalidSelection;
+    final coordinates = Float64List(selection.points.length * 2);
+    for (var i = 0; i < selection.points.length; i++) {
+      coordinates[i * 2] = selection.points[i].dx;
+      coordinates[i * 2 + 1] = selection.points[i].dy;
+    }
+    return (width: width, height: height, coordinates: coordinates);
+  }
 
   static void checkSize(int width, int height) {
     if (width <= 0 || height <= 0) {

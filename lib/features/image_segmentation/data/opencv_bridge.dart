@@ -3,6 +3,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 typedef OpenCvStatus = ({String? version, int initializationMicros});
+typedef OpenCvGrabCutResult = ({
+  int width,
+  int height,
+  Uint8List resultLabels,
+  int nativeMicros,
+});
 
 typedef OpenCvProbeResult = ({
   int width,
@@ -16,13 +22,57 @@ typedef OpenCvProbeResult = ({
   int nativeMicros,
 });
 
-/// Android diagnostic bridge. The Polygon Mask pipeline is independent.
+/// Android OpenCV channel. The Polygon Mask pipeline is independent.
 final class OpenCvBridge {
   const OpenCvBridge();
 
   static const _channel = MethodChannel('com.example.fotograf_cizim/opencv');
   static const maxEdge = 1600;
-  static bool _probeInFlight = false;
+  static const maxGrabCutEdge = 1024;
+  static const maxGrabCutIterations = 5;
+  static bool _imageInFlight = false;
+
+  Future<OpenCvGrabCutResult> grabCutRgba({
+    required int width,
+    required int height,
+    required Uint8List rgbaBytes,
+    required Uint8List initialLabels,
+    required int iterations,
+  }) => _runImageRequest(width, height, maxGrabCutEdge, () async {
+    final count = width * height;
+    if (iterations < 1 ||
+        iterations > maxGrabCutIterations ||
+        rgbaBytes.length != count * 4 ||
+        initialLabels.length != count) {
+      throw PlatformException(code: 'invalid_input');
+    }
+    final response = await _invokeImageMethod('grabCutRgba', {
+      'width': width,
+      'height': height,
+      'rgbaBytes': rgbaBytes,
+      'initialLabels': initialLabels,
+      'iterations': iterations,
+    });
+    if (response
+        case {
+          'width': final int resultWidth,
+          'height': final int resultHeight,
+          'resultLabels': final Uint8List labels,
+          'nativeMicros': final int native,
+        }
+        when resultWidth == width &&
+            resultHeight == height &&
+            labels.length == count &&
+            native >= 0) {
+      return (
+        width: width,
+        height: height,
+        resultLabels: labels,
+        nativeMicros: native,
+      );
+    }
+    throw PlatformException(code: 'unexpected_response');
+  });
 
   Future<OpenCvStatus> getStatus() async {
     try {
@@ -46,7 +96,7 @@ final class OpenCvBridge {
   Future<OpenCvProbeResult> probeImage(ui.Image image) {
     final width = image.width;
     final height = image.height;
-    return _runProbe(width, height, () async {
+    return _runImageRequest(width, height, maxEdge, () async {
       final extraction = Stopwatch()..start();
       final frame = image.clone();
       final ByteData? data;
@@ -73,22 +123,39 @@ final class OpenCvBridge {
     required int width,
     required int height,
     required Uint8List rgbaBytes,
-  }) => _runProbe(width, height, () => _sendProbe(width, height, rgbaBytes, 0));
+  }) => _runImageRequest(
+    width,
+    height,
+    maxEdge,
+    () => _sendProbe(width, height, rgbaBytes, 0),
+  );
 
-  Future<OpenCvProbeResult> _runProbe(
+  Future<T> _runImageRequest<T>(
     int width,
     int height,
-    Future<OpenCvProbeResult> Function() run,
+    int limit,
+    Future<T> Function() run,
   ) async {
-    if (width < 1 || height < 1 || width > maxEdge || height > maxEdge) {
+    if (width < 1 || height < 1 || width > limit || height > limit) {
       throw PlatformException(code: 'invalid_input');
     }
-    if (_probeInFlight) throw PlatformException(code: 'busy');
-    _probeInFlight = true;
+    if (_imageInFlight) throw PlatformException(code: 'busy');
+    _imageInFlight = true;
     try {
       return await run();
     } finally {
-      _probeInFlight = false;
+      _imageInFlight = false;
+    }
+  }
+
+  Future<Object?> _invokeImageMethod(
+    String method,
+    Map<String, Object> arguments,
+  ) async {
+    try {
+      return await _channel.invokeMethod<Object?>(method, arguments);
+    } on MissingPluginException {
+      throw PlatformException(code: 'opencv_unavailable');
     }
   }
 
@@ -103,16 +170,11 @@ final class OpenCvBridge {
       throw PlatformException(code: 'invalid_input');
     }
     final clock = Stopwatch()..start();
-    final Object? response;
-    try {
-      response = await _channel.invokeMethod<Object?>('probeRgba', {
-        'width': width,
-        'height': height,
-        'rgbaBytes': rgbaBytes,
-      });
-    } on MissingPluginException {
-      throw PlatformException(code: 'opencv_unavailable');
-    }
+    final response = await _invokeImageMethod('probeRgba', {
+      'width': width,
+      'height': height,
+      'rgbaBytes': rgbaBytes,
+    });
     clock.stop();
     if (response
         case {

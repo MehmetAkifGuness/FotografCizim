@@ -5,59 +5,94 @@ import 'package:flutter/material.dart';
 import '../../area_selection/models/polygon_selection.dart';
 import '../../image_geometry/image_viewport_transform.dart';
 import '../../photo_acquisition/presentation/photo_preview.dart';
-import '../logic/polygon_mask_processor.dart';
+import '../logic/grab_cut_masks.dart';
 import '../logic/polygon_mask_rasterizer.dart';
+import '../logic/segmentation_result.dart';
 
-class PolygonMaskScreen extends StatefulWidget {
-  const PolygonMaskScreen({
+typedef PolygonMaskScreen = SegmentationScreen;
+
+typedef SegmentImage =
+    Future<SegmentationResult> Function(PhotoPreview, PolygonSelection);
+
+class SegmentationScreen extends StatefulWidget {
+  const SegmentationScreen({
     super.key,
     required this.photo,
     required this.selection,
     required this.segment,
+    this.grabCut,
+    this.initialMethod = SegmentationMethod.polygonMask,
   });
 
   final PhotoPreview photo;
   final PolygonSelection selection;
-  final Future<PolygonMaskResult> Function(PhotoPreview, PolygonSelection)
-  segment;
+  final SegmentImage segment;
+  final SegmentImage? grabCut;
+  final SegmentationMethod initialMethod;
 
   @override
-  State<PolygonMaskScreen> createState() => _PolygonMaskScreenState();
+  State<SegmentationScreen> createState() => _SegmentationScreenState();
 }
 
-class _PolygonMaskScreenState extends State<PolygonMaskScreen> {
-  PolygonMaskResult? _result;
+class _SegmentationScreenState extends State<SegmentationScreen> {
+  SegmentationResult? _result;
   ({String message, bool retry})? _problem;
+  late SegmentationMethod _method;
+  int _request = 0;
   bool _processing = false;
   bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_process());
+    _method = widget.initialMethod;
+    unawaited(_process(_method));
   }
 
-  Future<void> _process() async {
+  @override
+  void didUpdateWidget(SegmentationScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.photo, oldWidget.photo) ||
+        !identical(widget.selection, oldWidget.selection) ||
+        widget.initialMethod != oldWidget.initialMethod) {
+      _request++;
+      _processing = false;
+      unawaited(_process(widget.initialMethod));
+    }
+  }
+
+  Future<void> _process(SegmentationMethod method) async {
     if (_processing || _leaving) return;
+    final request = ++_request;
+    final previous = _result;
     setState(() {
       _processing = true;
       _problem = null;
+      _result = null;
+      _method = method;
     });
+    previous?.dispose();
     try {
-      final result = await widget.segment(widget.photo, widget.selection);
-      if (!mounted || _leaving) {
+      final segment = method == SegmentationMethod.polygonMask
+          ? widget.segment
+          : widget.grabCut;
+      if (segment == null) throw GrabCutFailure.unavailable;
+      final result = await segment(widget.photo, widget.selection);
+      if (!_accepts(request)) {
         result.dispose();
         return;
       }
       setState(() => _result = result);
     } catch (error) {
-      if (mounted && !_leaving) {
+      if (_accepts(request)) {
         setState(() => _problem = _describe(error));
       }
     } finally {
-      if (mounted && !_leaving) setState(() => _processing = false);
+      if (_accepts(request)) setState(() => _processing = false);
     }
   }
+
+  bool _accepts(int request) => mounted && !_leaving && request == _request;
 
   ({String message, bool retry}) _describe(Object error) => switch (error) {
     PolygonMaskFailure.sourceTooLarge => (
@@ -74,8 +109,35 @@ class _PolygonMaskScreenState extends State<PolygonMaskScreen> {
       message: 'Fotoğraf ve seçim eşleşmiyor. Alanı yeniden seçin.',
       retry: false,
     ),
-    PolygonMaskFailure.busy => (
+    PolygonMaskFailure.busy || GrabCutFailure.busy => (
       message: 'Önceki ayırma işlemi sürüyor. Biraz sonra tekrar deneyin.',
+      retry: true,
+    ),
+    GrabCutFailure.insufficientForeground => (
+      message:
+          'GrabCut için görünür ön plan yetersiz. Daha geniş bir alan seçin.',
+      retry: false,
+    ),
+    GrabCutFailure.insufficientBackground => (
+      message:
+          'GrabCut için arka plan yetersiz. Seçimin dışında biraz alan bırakın.',
+      retry: false,
+    ),
+    GrabCutFailure.emptyResult => (
+      message: 'GrabCut ön plan bulamadı. Seçiminizi yeniden düzenleyin.',
+      retry: false,
+    ),
+    GrabCutFailure.unavailable => (
+      message: 'OpenCV bu cihazda kullanılamıyor.',
+      retry: false,
+    ),
+    GrabCutFailure.invalidInput => (
+      message: 'Görüntü verisi GrabCut ile işlenemedi.',
+      retry: false,
+    ),
+    GrabCutFailure.nativeFailure || GrabCutFailure.unexpectedResponse => (
+      message:
+          'GrabCut tamamlanamadı. Tekrar deneyebilir veya Polygon Mask kullanabilirsiniz.',
       retry: true,
     ),
     _ => (message: 'Alan ayrılamadı. Lütfen tekrar deneyin.', retry: true),
@@ -96,12 +158,19 @@ class _PolygonMaskScreenState extends State<PolygonMaskScreen> {
         if (didPop) _leaving = true;
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Polygon Mask')),
+        appBar: AppBar(title: Text((result?.method ?? _method).label)),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: result != null
-                ? _TransparentPreview(result: result)
+                ? Column(
+                    children: [
+                      Expanded(child: _TransparentPreview(result: result)),
+                      if (result.selectionNarrowed == false)
+                        const Text('GrabCut seçim maskesini değiştirmedi.'),
+                      if (widget.grabCut != null) _otherMethod(result.method),
+                    ],
+                  )
                 : Center(
                     child: SingleChildScrollView(
                       child: Column(
@@ -125,10 +194,14 @@ class _PolygonMaskScreenState extends State<PolygonMaskScreen> {
                             if (problem.retry) ...[
                               const SizedBox(height: 12),
                               FilledButton(
-                                onPressed: _processing ? null : _process,
+                                onPressed: _processing
+                                    ? null
+                                    : () => _process(_method),
                                 child: const Text('Tekrar Dene'),
                               ),
                             ],
+                            if (_method == SegmentationMethod.grabCut)
+                              _otherMethod(_method),
                           ],
                         ],
                       ),
@@ -139,12 +212,22 @@ class _PolygonMaskScreenState extends State<PolygonMaskScreen> {
       ),
     );
   }
+
+  Widget _otherMethod(SegmentationMethod used) {
+    final other = used == SegmentationMethod.polygonMask
+        ? SegmentationMethod.grabCut
+        : SegmentationMethod.polygonMask;
+    return TextButton(
+      onPressed: _processing ? null : () => _process(other),
+      child: Text('${other.label} ile devam et'),
+    );
+  }
 }
 
 class _TransparentPreview extends StatelessWidget {
   const _TransparentPreview({required this.result});
 
-  final PolygonMaskResult result;
+  final SegmentationResult result;
 
   @override
   Widget build(BuildContext context) {

@@ -5,8 +5,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fotograf_cizim/features/area_selection/models/polygon_selection.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/grab_cut_masks.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_processor.dart';
 import 'package:fotograf_cizim/features/image_segmentation/logic/polygon_mask_rasterizer.dart';
+import 'package:fotograf_cizim/features/image_segmentation/logic/segmentation_result.dart';
 import 'package:fotograf_cizim/features/image_segmentation/presentation/polygon_mask_screen.dart';
 import 'package:fotograf_cizim/features/photo_acquisition/presentation/photo_preview.dart';
 
@@ -117,6 +119,113 @@ void main() {
       expect(find.text('Open 0'), findsOneWidget);
     });
   }
+
+  for (final (failure, message) in [
+    (GrabCutFailure.unavailable, 'OpenCV bu cihazda kullanılamıyor.'),
+    (GrabCutFailure.nativeFailure, 'GrabCut tamamlanamadı.'),
+  ]) {
+    testWidgets(
+      'keeps the selection and waits for consent to use Polygon Mask on $failure',
+      (tester) async {
+        final selection = _selection(firstPhoto);
+        var polygonCalls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SegmentationScreen(
+              photo: firstPhoto,
+              selection: selection,
+              initialMethod: SegmentationMethod.grabCut,
+              grabCut: (photo, area) async {
+                expect(photo, same(firstPhoto));
+                expect(area, same(selection));
+                throw failure;
+              },
+              segment: (photo, area) async {
+                polygonCalls++;
+                expect(photo, same(firstPhoto));
+                expect(area, same(selection));
+                return _result(photo);
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('GrabCut'), findsOneWidget);
+        expect(find.textContaining(message), findsOneWidget);
+        expect(find.byType(RawImage), findsNothing);
+        expect(polygonCalls, 0);
+        await tester.tap(find.text('Polygon Mask ile devam et'));
+        await tester.pumpAndSettle();
+        expect(find.text('Polygon Mask'), findsOneWidget);
+        expect(find.byType(RawImage), findsOneWidget);
+        expect(polygonCalls, 1);
+      },
+    );
+  }
+
+  testWidgets(
+    'shows GrabCut and replaces it only when the other method is chosen',
+    (tester) async {
+      final grabCut = _result(firstPhoto, method: SegmentationMethod.grabCut);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SegmentationScreen(
+            photo: firstPhoto,
+            selection: _selection(firstPhoto),
+            grabCut: (_, _) async => grabCut,
+            segment: (photo, _) async => _result(photo),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('GrabCut ile devam et'));
+      await tester.pumpAndSettle();
+      expect(find.text('GrabCut'), findsOneWidget);
+      expect(
+        find.text('GrabCut seçim maskesini değiştirmedi.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<RawImage>(find.byType(RawImage)).image,
+        same(grabCut.preview),
+      );
+      await tester.tap(find.text('Polygon Mask ile devam et'));
+      await tester.pumpAndSettle();
+      expect(grabCut.preview.debugDisposed, isTrue);
+      expect(find.text('Polygon Mask'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'disposes GrabCut results from superseded photo or selection inputs',
+    (tester) async {
+      final pending = Completer<SegmentationResult>();
+      final stale = _result(firstPhoto, method: SegmentationMethod.grabCut);
+      final current = _result(secondPhoto, method: SegmentationMethod.grabCut);
+      Future<void> show(PhotoPreview photo) => tester.pumpWidget(
+        MaterialApp(
+          home: SegmentationScreen(
+            photo: photo,
+            selection: _selection(photo),
+            initialMethod: SegmentationMethod.grabCut,
+            grabCut: (photo, _) async =>
+                identical(photo, firstPhoto) ? pending.future : current,
+            segment: (photo, _) async => _result(photo),
+          ),
+        ),
+      );
+      await show(firstPhoto);
+      await show(secondPhoto);
+      await tester.pumpAndSettle();
+      pending.complete(stale);
+      await tester.pump();
+      expect(stale.preview.debugDisposed, isTrue);
+      expect(
+        tester.widget<RawImage>(find.byType(RawImage)).image,
+        same(current.preview),
+      );
+    },
+  );
 }
 
 Future<void> _mount(
@@ -170,11 +279,16 @@ PolygonSelection _selection(PhotoPreview photo) {
   )!;
 }
 
-PolygonMaskResult _result(PhotoPreview photo) => PolygonMaskResult(
+PolygonMaskResult _result(
+  PhotoPreview photo, {
+  SegmentationMethod method = SegmentationMethod.polygonMask,
+}) => PolygonMaskResult(
   mask: PolygonMaskRasterizer.rasterize(
     width: 2,
     height: 2,
     coordinates: Float64List.fromList([0, 0, 2, 0, 2, 2, 0, 2]),
   ),
   preview: photo.image.clone(),
+  method: method,
+  selectionNarrowed: method == SegmentationMethod.grabCut ? false : null,
 );

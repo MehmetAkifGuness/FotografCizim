@@ -6,15 +6,9 @@ import '../../area_selection/models/polygon_selection.dart';
 import '../../photo_acquisition/presentation/photo_preview.dart';
 import 'mask_preview_pixels.dart';
 import 'polygon_mask_rasterizer.dart';
+import 'segmentation_result.dart';
 
-final class PolygonMaskResult {
-  PolygonMaskResult({required this.mask, required this.preview});
-
-  final BinaryMask mask;
-  final ui.Image preview;
-
-  void dispose() => preview.dispose();
-}
+typedef PolygonMaskResult = SegmentationResult;
 
 final class PolygonMaskProcessor {
   bool _busy = false;
@@ -26,22 +20,7 @@ final class PolygonMaskProcessor {
     if (_busy) throw PolygonMaskFailure.busy;
     _busy = true;
     try {
-      final size = photo.sourceSize;
-      final width = size.width.toInt();
-      final height = size.height.toInt();
-      if (width != size.width || height != size.height) {
-        throw PolygonMaskFailure.invalidDimensions;
-      }
-      PolygonMaskRasterizer.checkSize(width, height);
-      if (selection.sourceSize != size) {
-        throw PolygonMaskFailure.invalidSelection;
-      }
-
-      final coordinates = Float64List(selection.points.length * 2);
-      for (var i = 0; i < selection.points.length; i++) {
-        coordinates[2 * i] = selection.points[i].dx;
-        coordinates[2 * i + 1] = selection.points[i].dy;
-      }
+      final input = PolygonMaskRasterizer.inputFor(photo.sourceSize, selection);
 
       final frame = photo.image.clone();
       final previewWidth = frame.width;
@@ -55,16 +34,16 @@ final class PolygonMaskProcessor {
       if (rgba == null) throw StateError('Could not read the preview pixels.');
 
       final output = await _runMaskWorker((
-        width: width,
-        height: height,
-        coordinates: coordinates,
+        width: input.width,
+        height: input.height,
+        coordinates: input.coordinates,
         previewWidth: previewWidth,
         previewHeight: previewHeight,
         rgba: TransferableTypedData.fromList([
           rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
         ]),
       ));
-      final preview = await _decodePreview(
+      final preview = await decodeMaskedPreview(
         output.rgba,
         previewWidth,
         previewHeight,
@@ -101,28 +80,4 @@ _MaskPixels _prepareMaskPixels(_MaskJob job) {
   final rgba = job.rgba.materialize().asUint8List();
   applyMaskToPremultipliedRgba(rgba, previewMask);
   return (mask: mask, rgba: rgba);
-}
-
-Future<ui.Image> _decodePreview(Uint8List rgba, int width, int height) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(rgba);
-  try {
-    final descriptor = ui.ImageDescriptor.raw(
-      buffer,
-      width: width,
-      height: height,
-      pixelFormat: ui.PixelFormat.rgba8888,
-    );
-    try {
-      final codec = await descriptor.instantiateCodec();
-      try {
-        return (await codec.getNextFrame()).image;
-      } finally {
-        codec.dispose();
-      }
-    } finally {
-      descriptor.dispose();
-    }
-  } finally {
-    buffer.dispose();
-  }
 }
