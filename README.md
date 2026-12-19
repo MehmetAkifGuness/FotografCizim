@@ -33,6 +33,8 @@ flutter test
 
 ## Android cihaz kabul kontrolü
 
+Android 13 telefonda uygulama, kamera ve sistem fotoğraf seçicisi açıldı. Kamera ve galeriden ayrı ayrı iptal edilip uygulamaya dönüldü. Kullanıcı ek fiziksel cihaz testi bildirmedi. Süreç sonlandırma sonrası seçim kurtarma da henüz doğrulanmadı. [Emülatör denemesi ve test durumu](docs/PROGRESS.md). Aşağıdaki kabul kontrolleri bekliyor.
+
 - Kamerayla kişisel bilgi içermeyen bir nesneyi çekip önizlemenin açıldığını doğrulayın.
 - Galeriden güvenli bir dikey, yatay ve büyük (örneğin 12 MP) test görseli seçin. Kenarların kırpılmadığını, yönün doğru göründüğünü ve uygulamanın yanıt verdiğini kontrol edin. Varsa aynalı EXIF örneğini de deneyin.
 - Önizleme açıkken kamera ve galeriyi ayrı ayrı iptal edin. Önceki fotoğrafın yerinde kaldığını doğrulayın. Yeni fotoğrafla değiştirin ve **Fotoğrafı kaldır** ile temizleyin. Kaynak dosyanın galeride kaldığını kontrol edin.

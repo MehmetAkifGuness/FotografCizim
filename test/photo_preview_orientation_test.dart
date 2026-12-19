@@ -86,4 +86,35 @@ void main() {
       },
     );
   }
+
+  test('bounds a large EXIF-rotated JPEG without rewriting it', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'large_photo_exif_test_',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+
+    // The synthetic JPEG is 3200 × 1800, red on the left and blue on the
+    // right. EXIF orientation 6 turns it 90° clockwise when decoded.
+    final source = await File(
+      'test/fixtures/large_exif_rotated.jpg',
+    ).copy('${directory.path}/synthetic.jpg');
+    final original = await source.readAsBytes();
+    final preview = await PhotoPreview.load(source);
+    addTearDown(preview.dispose);
+
+    expect(preview.image.width, 900);
+    expect(preview.image.height, 1600);
+    expect(preview.source.path, source.path);
+    expect(await source.readAsBytes(), orderedEquals(original));
+
+    final pixels = (await preview.image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    ))!;
+    final top = (400 * preview.image.width + 450) * 4;
+    final bottom = (1200 * preview.image.width + 450) * 4;
+    expect(pixels.getUint8(top), greaterThan(180));
+    expect(pixels.getUint8(top + 2), lessThan(80));
+    expect(pixels.getUint8(bottom), lessThan(80));
+    expect(pixels.getUint8(bottom + 2), greaterThan(180));
+  });
 }
